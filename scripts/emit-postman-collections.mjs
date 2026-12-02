@@ -376,7 +376,11 @@ function cloneJson(value) {
 }
 
 function stableStringify(value) {
-  return JSON.stringify(sortKeys(value), null, 2);
+  return JSON.stringify(sortKeys(value), (key, child) => {
+    // Hosted Postman omits empty description objects when saving a collection.
+    if (key === "description" && JSON.stringify(child) === "{}") return undefined;
+    return child;
+  }, 2);
 }
 
 function sortKeys(value) {
