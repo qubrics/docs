@@ -12151,7 +12151,7 @@
     },
     "/mailbox-send-policies/{scope}/{public_id}": {
       "get": {
-        "description": "Sender, Reply-To and recipient restrictions intersect across team, inbox and credential policies. Requires an administrative connection: team.read/team.update for team policies, mailbox.admin.read/mailbox.admin.manage for inbox policies, or key.read/key.* for credential policies. Integration and mailbox keys cannot manage these policies.",
+        "description": "Team and inbox policies both apply to From, Reply-To and recipients. Use an administrative connection. The legacy read and write scopes are team.read and team.update for team policies, and mailbox.admin.read and mailbox.admin.manage for inbox policies.",
         "operationId": "managementGetMailboxSendPolicy",
         "parameters": [
           {
@@ -12163,21 +12163,18 @@
               "description": "Policy level to read or replace.",
               "enum": [
                 "team",
-                "mailbox",
-                "api_key",
-                "oauth_grant",
-                "agent_registration"
+                "mailbox"
               ],
               "type": "string"
             }
           },
           {
-            "description": "Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+            "description": "Public ID of the team or inbox.",
             "in": "path",
             "name": "public_id",
             "required": true,
             "schema": {
-              "description": "Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+              "description": "Public ID of the team or inbox.",
               "maxLength": 128,
               "minLength": 1,
               "type": "string"
@@ -12338,11 +12335,6 @@
             "oauth2": [
               "mailbox.admin.read"
             ]
-          },
-          {
-            "oauth2": [
-              "key.read"
-            ]
           }
         ],
         "summary": "Get a sending policy",
@@ -12351,7 +12343,7 @@
         ]
       },
       "put": {
-        "description": "Sender, Reply-To and recipient restrictions intersect across team, inbox and credential policies. Requires an administrative connection: team.read/team.update for team policies, mailbox.admin.read/mailbox.admin.manage for inbox policies, or key.read/key.* for credential policies. Integration and mailbox keys cannot manage these policies.",
+        "description": "Team and inbox policies both apply to From, Reply-To and recipients. Use an administrative connection. The legacy read and write scopes are team.read and team.update for team policies, and mailbox.admin.read and mailbox.admin.manage for inbox policies.",
         "operationId": "managementReplaceMailboxSendPolicy",
         "parameters": [
           {
@@ -12363,21 +12355,18 @@
               "description": "Policy level to read or replace.",
               "enum": [
                 "team",
-                "mailbox",
-                "api_key",
-                "oauth_grant",
-                "agent_registration"
+                "mailbox"
               ],
               "type": "string"
             }
           },
           {
-            "description": "Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+            "description": "Public ID of the team or inbox.",
             "in": "path",
             "name": "public_id",
             "required": true,
             "schema": {
-              "description": "Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+              "description": "Public ID of the team or inbox.",
               "maxLength": 128,
               "minLength": 1,
               "type": "string"
@@ -12546,11 +12535,6 @@
           {
             "oauth2": [
               "mailbox.admin.manage"
-            ]
-          },
-          {
-            "oauth2": [
-              "key.*"
             ]
           }
         ],
@@ -18193,7 +18177,7 @@
     },
     "/mailbox/sender-choices": {
       "get": {
-        "description": "Intersects current team, inbox and credential policies with provider restrictions and selected delivery groups. Subdomains require separate authorisation. Sending checks these permissions again before submission.",
+        "description": "Returns choices allowed by both the team and inbox policies, taking sending account and delivery group restrictions into account. Subdomains require separate authorisation. Sending checks these rules again before submission.",
         "operationId": "mailboxGetSenderChoices",
         "parameters": [
           {
