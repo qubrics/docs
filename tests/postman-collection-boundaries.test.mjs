@@ -21,6 +21,17 @@ test("Postman collections separate team administration from mailbox-scoped reque
     assert.ok(management.every((request) => request.url.path[0] !== "mailbox"));
     assert.ok(mailbox.every((request) => request.url.path[0] === "mailbox"));
     assert.ok(mailbox.some((request) => request.url.path[1] === "drafts"));
+
+    const spec = JSON.parse(await readFile("openapi-app.json"));
+    const policies = spec.paths["/mailbox-send-policies/{scope}/{public_id}"];
+    const policyRequests = management.filter((request) => request.url.path[0] === "mailbox-send-policies");
+    assert.deepEqual(policyRequests.map((request) => request.method).sort(), ["GET", "PUT"]);
+    for (const request of policyRequests) {
+      const scope = policies[request.method.toLowerCase()].parameters.find((parameter) =>
+        parameter.in === "path" && parameter.name === "scope",
+      );
+      assert.deepEqual(scope.schema.enum.toSorted(), ["mailbox", "team"], `${request.method} policy targets`);
+    }
   } finally {
     await rm(output, { recursive: true, force: true });
   }
