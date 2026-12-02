@@ -15,6 +15,7 @@
                   "missing_parameter",
                   "authentication_required",
                   "insufficient_permissions",
+                  "key_spend_limit_exceeded",
                   "not_found",
                   "conflict",
                   "limit_exceeded",
@@ -1681,6 +1682,85 @@
           }
         ],
         "unevaluatedProperties": false
+      },
+      "KeySpendLimitError": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "key_spend_limit_exceeded"
+                ],
+                "type": "string"
+              },
+              "doc_url": {
+                "type": "string"
+              },
+              "limit_microdollars": {
+                "description": "The API key's spend limit in microdollars.",
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              "message": {
+                "description": "Human-readable error description",
+                "type": "string"
+              },
+              "resets_at": {
+                "description": "When the spend limit resets, in UTC.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "retryable": {
+                "enum": [
+                  false
+                ],
+                "type": "boolean"
+              },
+              "spent_microdollars": {
+                "description": "Settled spend in the current period.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "doc_url",
+              "retryable",
+              "limit_microdollars",
+              "spent_microdollars",
+              "resets_at"
+            ],
+            "type": "object"
+          },
+          "meta": {
+            "additionalProperties": false,
+            "properties": {
+              "request_id": {
+                "example": "req_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "type": "object"
+          },
+          "ok": {
+            "enum": [
+              false
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error",
+          "meta"
+        ],
+        "type": "object"
       },
       "Mailbox": {
         "additionalProperties": false,
@@ -10521,7 +10601,7 @@
     }
   },
   "info": {
-    "description": "Programmatic access to your Qubrics email infrastructure.",
+    "description": "Marketing APIs for AI. Qubrics is building one gateway for partner APIs, hosted services and connected accounts. Email is live. Use the Management API to manage sending providers, domains, agent mailboxes and webhooks.",
     "title": "Qubrics API",
     "version": "1.0.0"
   },
