@@ -4445,7 +4445,7 @@
                   "description": "",
                   "disabled": true,
                   "key": "Retry-After",
-                  "value": "9596"
+                  "value": "30"
                 },
                 {
                   "key": "Content-Type",
@@ -4465,7 +4465,7 @@
                   "description": "",
                   "disabled": true,
                   "key": "Retry-After",
-                  "value": "9596"
+                  "value": "30"
                 },
                 {
                   "key": "Content-Type",

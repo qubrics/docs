@@ -106,6 +106,16 @@ function splitSpecForCollection(source, definition) {
 }
 
 function convertSpec(spec) {
+  const operations = Object.values(spec.paths).flatMap(Object.values);
+  for (const response of operations.flatMap((operation) => Object.values(operation?.responses ?? {}))) {
+    const retryAfter = response.headers?.["Retry-After"];
+    const schema = retryAfter?.schema;
+    // The converter synthesises integers even when schemaFaker is disabled.
+    if (schema?.type === "integer" && retryAfter.example === undefined && retryAfter.examples === undefined) {
+      schema.example ??= 30;
+    }
+  }
+
   return new Promise((resolveCollection, reject) => {
     convert({ type: "json", data: spec }, conversionOptions, (err, result) => {
       if (err) {

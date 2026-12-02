@@ -228,7 +228,7 @@
         "groups": [
           {
             "group": "Overview",
-            "pages": ["api/introduction", "api/errors", "GET /me"]
+            "pages": ["api/introduction", "api/errors", "GET /me", "GET /permissions"]
           },
           {
             "group": "Domains",
