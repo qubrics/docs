@@ -13,7 +13,7 @@ keywords:
   ]
 ---
 
-Qubrics applies resource allowances to each team and caps sending until the first card-funded top-up. Provider quotas, safety controls, account health restrictions and managed Amazon SES limits also apply.
+Qubrics applies resource allowances to each team and caps sending until the first card-funded top-up. Provider quotas, safety controls, account health restrictions and managed sending limits also apply.
 
 ## Resource allowances
 
@@ -35,7 +35,7 @@ API creation requests generate `409 limit_exceeded`. Retrying the same request c
 
 ## Email volume
 
-Until your team's first card-funded top-up, you can send to up to 50 accepted recipients per UTC day across all routes. Managed Amazon SES also has an hourly cap of two accepted recipients within that daily total. Signup and promo credit leave both starter caps in place. See [how to top up](/account/billing#manual-top-up).
+Until your team's first card-funded top-up, you can send to up to 50 accepted recipients per UTC day across all routes. Managed sending also has an hourly cap of two accepted recipients within that daily total. Signup and promo credit leave both starter caps in place. See [how to top up](/account/billing#manual-top-up).
 
 A message with one To recipient and two CC recipients counts as three accepted recipients.
 
@@ -45,7 +45,7 @@ In-flight recipients count towards the limit until their provider outcome is kno
 
 When a team reaches its starter daily cap, the HTTP Sending API returns `429 daily_limit_exceeded` before queueing the message. SMTP returns `550 5.7.1`. The HTTP response includes `Retry-After` for the next `00:00 UTC` reset. Messages already accepted into the queue wait for capacity.
 
-After the first card-funded top-up, managed Amazon SES still uses your team's daily allowance and the provider's sending limits. Your configured quotas, provider limits and account health controls apply when you use your own sending accounts.
+After the first card-funded top-up, managed sending still uses your team's daily allowance and the provider's sending limits. Your configured quotas, provider limits and account health controls apply when you use your own sending accounts.
 
 ## Related guides
 

@@ -28,7 +28,7 @@ Qubrics charges each billable event individually. The per-1,000 column is only a
 | Activity                                             | Billing unit                           | Rate per unit | Equivalent per 1,000 |
 | ---------------------------------------------------- | -------------------------------------- | ------------- | -------------------- |
 | Outgoing mail through your own or connected provider | Provider-accepted recipient occurrence | \$0.000600    | \$0.60               |
-| Outgoing mail through managed Amazon SES             | Provider-accepted recipient occurrence | \$0.001000    | \$1.00               |
+| Managed outgoing mail                                | Provider-accepted recipient occurrence | \$0.001000    | \$1.00               |
 | Inbound mail                                         | Distinct mailbox delivery              | \$0.000500    | \$0.50               |
 | Mailbox storage                                      | Decimal GB-month                       | \$0.05        | Not applicable       |
 
@@ -50,6 +50,8 @@ Usage transactions can be grouped, so the transaction table may show one **Incom
 
 When connected inbox sync launches, Qubrics will skip messages that match your configured warmup tag. Those messages will incur no sync charge.
 
+When email validation launches, Qubrics will charge for a definitive result whether the address is valid or invalid. Provider outages, failed validation calls and timeouts cost \$0.
+
 ## Resource charges
 
 | Resource                | Monthly rate |
@@ -63,7 +65,7 @@ Qubrics prorates these charges daily. Each resource has one charge, however many
 
 The Billing page shows current balance, purchased amount over the last 30 days, and consumed amount over the last 30 days.
 
-Until your team's first card-funded top-up, it can send to up to 50 accepted recipients per UTC day across all routes. Within that total, Qubrics caps managed Amazon SES at two accepted recipients per hour. See [team limits](/account/team-limits#email-volume) for how these caps work.
+Until your team's first card-funded top-up, it can send to up to 50 accepted recipients per UTC day across all routes. Within that total, Qubrics caps managed sending at two accepted recipients per hour. See [team limits](/account/team-limits#email-volume) for how these caps work.
 
 If an agent creates a team, an owner must join the team before it can top up.
 
