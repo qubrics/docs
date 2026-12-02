@@ -12,7 +12,7 @@
   "event": [],
   "info": {
     "description": {
-      "content": "Programmatic access to your Qubrics email infrastructure.",
+      "content": "Marketing APIs for AI. Qubrics is building one gateway for partner APIs, hosted services and connected accounts. Email is live. Use the Management API to manage sending providers, domains, agent mailboxes and webhooks.",
       "type": "text/plain"
     },
     "name": "Qubrics Management API",
