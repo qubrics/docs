@@ -5,7 +5,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { publishCollectionsTransactionally } from "./lib/postman-publication.mjs";
+import {
+  describeReadbackDifferences,
+  publishCollectionsTransactionally,
+} from "./lib/postman-publication.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const args = parseArgs(process.argv.slice(2));
@@ -183,10 +186,14 @@ async function updateHostedCollection(mapping, localCollection) {
 }
 
 function collectionsMatch(left, right) {
-  return (
-    stableStringify(normaliseCollection(left)) ===
-    stableStringify(normaliseCollection(right))
+  const expected = normaliseCollection(left);
+  const readback = normaliseCollection(right);
+  if (stableStringify(expected) === stableStringify(readback)) return true;
+
+  console.error(
+    `Postman readback mismatch paths: ${JSON.stringify(describeReadbackDifferences(expected, readback))}`,
   );
+  return false;
 }
 
 async function postmanFetch(path, options = {}) {

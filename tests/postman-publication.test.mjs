@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { publishCollectionsTransactionally } from "../scripts/lib/postman-publication.mjs";
+import {
+  describeReadbackDifferences,
+  publishCollectionsTransactionally,
+} from "../scripts/lib/postman-publication.mjs";
 
 const publications = [
   {
@@ -14,6 +17,21 @@ const publications = [
     collection: { version: 2 },
   },
 ];
+
+test("reports changed Postman readback paths without including collection values", () => {
+  const expected = {
+    item: [{ request: { description: "new private copy", url: { path: ["mailbox"] } } }],
+  };
+  const readback = {
+    item: [{ request: { description: "old private copy", url: { path: "/mailbox", "private/field": true } } }],
+  };
+
+  assert.deepEqual(describeReadbackDifferences(expected, readback), [
+    { path: "/item/0/request/description", expected: "string", readback: "string" },
+    { path: "/item/0/request/url/path", expected: "array", readback: "string" },
+    { path: "/item/0/request/url/[redacted]", expected: "undefined", readback: "boolean" },
+  ]);
+});
 
 test("backs up every hosted collection before the first replacement and verifies each readback", async () => {
   const events = [];
