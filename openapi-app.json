@@ -15,6 +15,7 @@
                   "missing_parameter",
                   "authentication_required",
                   "insufficient_permissions",
+                  "key_spend_limit_exceeded",
                   "not_found",
                   "conflict",
                   "limit_exceeded",
@@ -1681,6 +1682,85 @@
           }
         ],
         "unevaluatedProperties": false
+      },
+      "KeySpendLimitError": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "key_spend_limit_exceeded"
+                ],
+                "type": "string"
+              },
+              "doc_url": {
+                "type": "string"
+              },
+              "limit_microdollars": {
+                "description": "The API key's spend limit in microdollars.",
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              "message": {
+                "description": "Human-readable error description",
+                "type": "string"
+              },
+              "resets_at": {
+                "description": "When the spend limit resets, in UTC.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "retryable": {
+                "enum": [
+                  false
+                ],
+                "type": "boolean"
+              },
+              "spent_microdollars": {
+                "description": "Settled spend in the current period.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "doc_url",
+              "retryable",
+              "limit_microdollars",
+              "spent_microdollars",
+              "resets_at"
+            ],
+            "type": "object"
+          },
+          "meta": {
+            "additionalProperties": false,
+            "properties": {
+              "request_id": {
+                "example": "req_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "type": "object"
+          },
+          "ok": {
+            "enum": [
+              false
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error",
+          "meta"
+        ],
+        "type": "object"
       },
       "Mailbox": {
         "additionalProperties": false,
@@ -10521,7 +10601,7 @@
     }
   },
   "info": {
-    "description": "Programmatic access to your Qubrics email infrastructure.",
+    "description": "Marketing APIs for AI. Qubrics is building one gateway for partner APIs, hosted services and connected accounts. Email is live. Use the Management API to manage sending providers, domains, agent mailboxes and webhooks.",
     "title": "Qubrics API",
     "version": "1.0.0"
   },
@@ -19317,7 +19397,7 @@
     },
     "/mailboxes": {
       "get": {
-        "description": "Returns a cursor-paginated list of mailboxes configured for the team, ordered by `created_at` descending. Pass `cursor=<next_cursor>` from the previous response to fetch the next page.",
+        "description": "Lists the mailboxes your credential can access, ordered by `created_at` descending. To fetch the next page, pass `cursor=<next_cursor>` using the `next_cursor` value from the previous response.",
         "operationId": "managementListMailboxes",
         "parameters": [
           {
@@ -20458,7 +20538,7 @@
     },
     "/mailboxes/{public_id}/usage": {
       "get": {
-        "description": "Read cumulative mailbox costs for a half-open window: start is included and end is excluded. Requires mailbox.admin.read and team-wide mailbox access. Retained usage remains readable after mailbox deletion while the team and credential remain active. Quantities and USD amounts are decimal strings. posted_amount includes only posted charges; incurred and unbillable amounts are reported separately. A pending result can change. Settle a window only when its state is final. This read does not start or complete settlement.",
+        "description": "Read cumulative mailbox costs for a half-open window: start is included and end is excluded. Requires `mailbox.admin.read` and access to the requested mailbox. Retained usage remains readable after mailbox deletion while the team and credential remain active. Quantities and USD amounts are decimal strings. posted_amount includes only posted charges; incurred and unbillable amounts are reported separately. A pending result can change. Settle a window only when its state is final. This read does not start or complete settlement.",
         "operationId": "managementGetMailboxCostUsage",
         "parameters": [
           {
@@ -20564,7 +20644,7 @@
                 }
               }
             },
-            "description": "Required team-wide access or permission is missing."
+            "description": "Your credential type or permissions do not allow this request."
           },
           "404": {
             "content": {
@@ -20574,7 +20654,7 @@
                 }
               }
             },
-            "description": "Mailbox usage is unavailable to this team."
+            "description": "Mailbox usage is unavailable."
           },
           "422": {
             "content": {
