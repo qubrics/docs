@@ -548,7 +548,6 @@
             "disableBodyPruning": true
           },
           "request": {
-            "description": {},
             "header": [
               {
                 "key": "Accept",
@@ -761,7 +760,6 @@
               },
               "raw": "{\n  \"attachments\": [\n    {\n      \"blob_id\": \"<string>\",\n      \"content_id\": \"<string>\",\n      \"content_type\": \"<string>\",\n      \"disposition\": \"<string>\",\n      \"filename\": \"<string>\",\n      \"size_bytes\": \"<integer>\"\n    }\n  ],\n  \"bcc\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"cc\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"custom_headers\": {\n    \"key_0\": \"<string>\"\n  },\n  \"from\": {\n    \"email\": \"<email>\",\n    \"name\": \"<string,null>\"\n  },\n  \"html_body\": \"<string>\",\n  \"reply_to\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"reply_to_message_id\": \"<string>\",\n  \"source\": {\n    \"action\": \"<string>\",\n    \"message_id\": \"<string>\"\n  },\n  \"subject\": \"<string>\",\n  \"text_body\": \"<string>\",\n  \"to\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ]\n}"
             },
-            "description": {},
             "header": [
               {
                 "description": "Reuse this key when retrying the same create request.",
@@ -969,7 +967,6 @@
             "disableBodyPruning": true
           },
           "request": {
-            "description": {},
             "header": [
               {
                 "description": "Delete only if this is still the current draft.",
@@ -1176,7 +1173,6 @@
             "disableBodyPruning": true
           },
           "request": {
-            "description": {},
             "header": [
               {
                 "description": "Return 304 if this draft has not changed.",
@@ -1406,7 +1402,6 @@
               },
               "raw": "{\n  \"attachments\": [\n    {\n      \"blob_id\": \"<string>\",\n      \"content_id\": \"<string>\",\n      \"content_type\": \"<string>\",\n      \"disposition\": \"<string>\",\n      \"filename\": \"<string>\",\n      \"size_bytes\": \"<integer>\"\n    }\n  ],\n  \"bcc\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"cc\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"custom_headers\": {\n    \"key_0\": \"<string>\"\n  },\n  \"expected_revision\": \"<integer>\",\n  \"from\": {\n    \"email\": \"<email>\",\n    \"name\": \"<string,null>\"\n  },\n  \"html_body\": \"<string>\",\n  \"reply_to\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ],\n  \"subject\": \"<string>\",\n  \"text_body\": \"<string>\",\n  \"to\": [\n    {\n      \"email\": \"<email>\",\n      \"name\": \"<string,null>\"\n    }\n  ]\n}"
             },
-            "description": {},
             "header": [
               {
                 "description": "Current draft ETag; expected_revision is also required.",
@@ -1626,7 +1621,6 @@
               },
               "raw": "{\n  \"expected_revision\": \"<integer>\",\n  \"expected_schedule_version\": \"<integer>\",\n  \"scheduled_for\": \"<string,null-date-time>\"\n}"
             },
-            "description": {},
             "header": [
               {
                 "description": "Current draft ETag; both revision and schedule version remain required.",
@@ -1847,7 +1841,6 @@
               },
               "raw": "{\n  \"expected_revision\": \"<integer>\",\n  \"expected_schedule_version\": \"<integer>\",\n  \"scheduled_for\": \"<dateTime>\"\n}"
             },
-            "description": {},
             "header": [
               {
                 "description": "Current draft ETag; expected_revision is required.",
