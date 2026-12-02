@@ -1,3 +1,37 @@
+export function describeReadbackDifferences(expected, readback) {
+  const differences = [];
+
+  function visit(left, right, path) {
+    if (Object.is(left, right)) return;
+
+    const expectedType = valueType(left);
+    const readbackType = valueType(right);
+    if (expectedType !== readbackType || !["object", "array"].includes(expectedType)) {
+      differences.push({ path, expected: expectedType, readback: readbackType });
+      return;
+    }
+
+    for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
+      if (differences.length >= 20) break;
+      const segment = key.replaceAll("~", "~0").replaceAll("/", "~1");
+      visit(
+        Object.hasOwn(left, key) ? left[key] : undefined,
+        Object.hasOwn(right, key) ? right[key] : undefined,
+        `${path}/${segment}`,
+      );
+    }
+  }
+
+  visit(expected, readback, "");
+  return differences;
+}
+
+function valueType(value) {
+  if (Array.isArray(value)) return "array";
+  if (value === null) return "null";
+  return typeof value;
+}
+
 export async function publishCollectionsTransactionally({
   publications,
   fetchHostedCollection,
