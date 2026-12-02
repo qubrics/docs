@@ -16,7 +16,7 @@ export function describeReadbackDifferences(expected, readback) {
     const readbackType = valueType(right);
     if (expectedType !== readbackType || !["object", "array"].includes(expectedType)) {
       differences.push({
-        path: path.length > 256 ? `${path.slice(0, 256)}…` : path,
+        path: path.length > 256 ? `${path.slice(0, 253)}...` : path,
         expected: expectedType,
         readback: readbackType,
       });
