@@ -12,7 +12,7 @@
   "event": [],
   "info": {
     "description": {
-      "content": "Programmatic access to your Qubrics email infrastructure.",
+      "content": "Marketing APIs for AI. Qubrics is building one gateway for partner APIs, hosted services and connected accounts. Email is live. Use the Management API to manage sending providers, domains, agent mailboxes and webhooks.",
       "type": "text/plain"
     },
     "name": "Qubrics Mailbox API",
@@ -6208,7 +6208,7 @@
           },
           "request": {
             "description": {
-              "content": "Intersects current team, inbox and credential policies with provider restrictions and selected delivery groups. Subdomains require separate authorisation. Sending checks these permissions again before submission.",
+              "content": "Returns choices allowed by both the team and inbox policies, taking sending account and delivery group restrictions into account. Subdomains require separate authorisation. Sending checks these rules again before submission.",
               "type": "text/plain"
             },
             "header": [

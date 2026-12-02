@@ -12,7 +12,7 @@
   "event": [],
   "info": {
     "description": {
-      "content": "Programmatic access to your Qubrics email infrastructure.",
+      "content": "Marketing APIs for AI. Qubrics is building one gateway for partner APIs, hosted services and connected accounts. Email is live. Use the Management API to manage sending providers, domains, agent mailboxes and webhooks.",
       "type": "text/plain"
     },
     "name": "Qubrics Management API",
@@ -1968,7 +1968,7 @@
           },
           "request": {
             "description": {
-              "content": "Sender, Reply-To and recipient restrictions intersect across team, inbox and credential policies. Requires an administrative connection: team.read/team.update for team policies, mailbox.admin.read/mailbox.admin.manage for inbox policies, or key.read/key.* for credential policies. Integration and mailbox keys cannot manage these policies.",
+              "content": "Team and inbox policies both apply to From, Reply-To and recipients. Use an administrative connection. The legacy read and write scopes are team.read and team.update for team policies, and mailbox.admin.read and mailbox.admin.manage for inbox policies.",
               "type": "text/plain"
             },
             "header": [
@@ -2004,7 +2004,7 @@
                   "value": "<string>"
                 },
                 {
-                  "description": "(Required) Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+                  "description": "(Required) Public ID of the team or inbox.",
                   "disabled": false,
                   "key": "public_id",
                   "type": "any",
@@ -2213,7 +2213,7 @@
               "raw": "{\n  \"policy\": {\n    \"allowed_from\": {},\n    \"allowed_reply_to\": {},\n    \"recipients\": {}\n  }\n}"
             },
             "description": {
-              "content": "Sender, Reply-To and recipient restrictions intersect across team, inbox and credential policies. Requires an administrative connection: team.read/team.update for team policies, mailbox.admin.read/mailbox.admin.manage for inbox policies, or key.read/key.* for credential policies. Integration and mailbox keys cannot manage these policies.",
+              "content": "Team and inbox policies both apply to From, Reply-To and recipients. Use an administrative connection. The legacy read and write scopes are team.read and team.update for team policies, and mailbox.admin.read and mailbox.admin.manage for inbox policies.",
               "type": "text/plain"
             },
             "header": [
@@ -2259,7 +2259,7 @@
                   "value": "<string>"
                 },
                 {
-                  "description": "(Required) Public ID of the team, inbox, API key, connected-app grant or agent registration.",
+                  "description": "(Required) Public ID of the team or inbox.",
                   "disabled": false,
                   "key": "public_id",
                   "type": "any",
