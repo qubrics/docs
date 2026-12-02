@@ -2439,7 +2439,7 @@
           },
           "request": {
             "description": {
-              "content": "Returns a cursor-paginated list of mailboxes configured for the team, ordered by `created_at` descending. Pass `cursor=<next_cursor>` from the previous response to fetch the next page.",
+              "content": "Lists the mailboxes your credential can access, ordered by `created_at` descending. To fetch the next page, pass `cursor=<next_cursor>` using the `next_cursor` value from the previous response.",
               "type": "text/plain"
             },
             "header": [
@@ -3498,7 +3498,7 @@
           },
           "request": {
             "description": {
-              "content": "Read cumulative mailbox costs for a half-open window: start is included and end is excluded. Requires mailbox.admin.read and team-wide mailbox access. Retained usage remains readable after mailbox deletion while the team and credential remain active. Quantities and USD amounts are decimal strings. posted_amount includes only posted charges; incurred and unbillable amounts are reported separately. A pending result can change. Settle a window only when its state is final. This read does not start or complete settlement.",
+              "content": "Read cumulative mailbox costs for a half-open window: start is included and end is excluded. Requires `mailbox.admin.read` and access to the requested mailbox. Retained usage remains readable after mailbox deletion while the team and credential remain active. Quantities and USD amounts are decimal strings. posted_amount includes only posted charges; incurred and unbillable amounts are reported separately. A pending result can change. Settle a window only when its state is final. This read does not start or complete settlement.",
               "type": "text/plain"
             },
             "header": [
@@ -3627,7 +3627,7 @@
                   "value": "application/json"
                 }
               ],
-              "name": "Required team-wide access or permission is missing.",
+              "name": "Your credential type or permissions do not allow this request.",
               "status": "Forbidden"
             },
             {
@@ -3641,7 +3641,7 @@
                   "value": "application/json"
                 }
               ],
-              "name": "Mailbox usage is unavailable to this team.",
+              "name": "Mailbox usage is unavailable.",
               "status": "Not Found"
             },
             {
@@ -4248,6 +4248,224 @@
                   "disabled": true,
                   "key": "Retry-After",
                   "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Authentication service temporarily unavailable",
+              "status": "Service Unavailable"
+            }
+          ]
+        },
+        {
+          "event": [],
+          "name": "List the API key permission catalogue",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "description": {
+              "content": "Any valid API key can read this free catalogue of categories, permissions, grant levels and endpoints. Categories and permissions can span pages. `meta.version` is shared across pages and changes when the catalogue changes.\n\nTo match the dashboard, check the key's scopes against the Management and Mailbox endpoints that require a permission across all pages for each category and permission. A `.write` grant includes reads. Root keys cannot use Mailbox endpoints. Mailbox keys cannot manage sending policies and can read inbox logs with `email.receive` or `mailbox.read`. Evaluate team and inbox sending-policy requirements separately. Integration keys need the corresponding category or permission grant for sending policies.\n\nCoverage is `none` when the key meets no requirements. It is `write` when the key meets every requirement and the group has a write requirement or the key has an explicit write grant. An explicit write grant is `*`, the category's `.write` scope or, for permission coverage, the permission's `.write` scope. Otherwise, use `read` when the key meets exactly the read requirements and `part` when it meets some of the requirements. Coverage describes scopes before resource and spending limits apply.",
+              "type": "text/plain"
+            },
+            "header": [
+              {
+                "description": "Send the `ETag` from a previous response with the same `category`, `q`, `cursor` and `limit`.",
+                "disabled": true,
+                "key": "If-None-Match",
+                "value": "<string>"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "List the API key permission catalogue",
+            "url": {
+              "host": [
+                "{{management_base_url}}"
+              ],
+              "path": [
+                "permissions"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "key": "category",
+                  "value": "<string>"
+                },
+                {
+                  "disabled": true,
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "disabled": true,
+                  "key": "cursor",
+                  "value": "<string>"
+                },
+                {
+                  "disabled": true,
+                  "key": "limit",
+                  "value": "50"
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": [
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 200,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Cache-Control",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ETag",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Vary",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Permission catalogue page",
+              "status": "OK"
+            },
+            {
+              "_postman_previewlanguage": "text",
+              "body": "",
+              "code": 304,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Cache-Control",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ETag",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Vary",
+                  "value": "string"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "name": "The current `ETag` matches `If-None-Match`. The response has no body.",
+              "status": "Not Modified"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 400,
+              "cookie": [],
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Invalid query parameter",
+              "status": "Bad Request"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 401,
+              "cookie": [],
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Authentication required",
+              "status": "Unauthorized"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 403,
+              "cookie": [],
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Credential is not authorised",
+              "status": "Forbidden"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 429,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Rate limit exceeded",
+              "status": "Too Many Requests"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 503,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
                 },
                 {
                   "key": "Content-Type",
