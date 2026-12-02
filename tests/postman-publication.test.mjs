@@ -19,12 +19,17 @@ const publications = [
 ];
 
 test("reports changed Postman readback paths without including collection values", () => {
-  const expected = { item: [{ request: { description: "new private copy", url: { path: ["mailbox"] } } }] };
-  const readback = { item: [{ request: { description: "old private copy", url: { path: "/mailbox" } } }] };
+  const expected = {
+    item: [{ request: { description: "new private copy", url: { path: ["mailbox"] } } }],
+  };
+  const readback = {
+    item: [{ request: { description: "old private copy", url: { path: "/mailbox", "private/field": true } } }],
+  };
 
   assert.deepEqual(describeReadbackDifferences(expected, readback), [
     { path: "/item/0/request/description", expected: "string", readback: "string" },
     { path: "/item/0/request/url/path", expected: "array", readback: "string" },
+    { path: "/item/0/request/url/[redacted]", expected: "undefined", readback: "boolean" },
   ]);
 });
 

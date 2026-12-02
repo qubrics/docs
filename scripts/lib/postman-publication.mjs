@@ -1,3 +1,11 @@
+const publicCollectionFields = new Set([
+  "_postman_previewlanguage", "auth", "bearer", "body", "code", "content", "cookie",
+  "description", "disableBodyPruning", "disabled", "event", "header", "host", "info",
+  "item", "key", "language", "method", "mode", "name", "options", "path",
+  "protocolProfileBehavior", "query", "raw", "request", "response", "schema", "status",
+  "type", "url", "value", "variable",
+]);
+
 export function describeReadbackDifferences(expected, readback) {
   const differences = [];
 
@@ -7,13 +15,18 @@ export function describeReadbackDifferences(expected, readback) {
     const expectedType = valueType(left);
     const readbackType = valueType(right);
     if (expectedType !== readbackType || !["object", "array"].includes(expectedType)) {
-      differences.push({ path, expected: expectedType, readback: readbackType });
+      differences.push({
+        path: path.length > 256 ? `${path.slice(0, 256)}…` : path,
+        expected: expectedType,
+        readback: readbackType,
+      });
       return;
     }
 
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
       if (differences.length >= 20) break;
-      const segment = key.replaceAll("~", "~0").replaceAll("/", "~1");
+      const isArrayIndex = expectedType === "array" && /^\d{1,10}$/.test(key);
+      const segment = isArrayIndex || publicCollectionFields.has(key) ? key : "[redacted]";
       visit(
         Object.hasOwn(left, key) ? left[key] : undefined,
         Object.hasOwn(right, key) ? right[key] : undefined,
