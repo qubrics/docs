@@ -80,7 +80,7 @@ The example assumes the schedule version is `1`; use the version you read. Confi
 
 ## Review sender and content
 
-The sender and Reply-To default to the originating inbox. Any override must satisfy the team, mailbox and credential policies together. A saved draft can be incomplete, but sending requires at least one recipient and permits at most 50 recipients across To, Cc and Bcc.
+The sender and Reply-To default to the originating inbox. Any override must satisfy both the team and inbox policies. A saved draft can be incomplete, but sending requires at least one recipient and permits at most 50 recipients across To, Cc and Bcc.
 
 Review the saved response before approving its revision. Required plan footers and tracking changes are prepared when content is saved. If sending asks you to save again, read and approve the resulting revision before retrying.
 
@@ -88,25 +88,27 @@ Tracking is fixed when the draft is first saved and retained across edits. Deliv
 
 ## Configure sending restrictions
 
-Team, inbox and credential policies intersect: an address must pass every applicable policy. `allowed_from` and `allowed_reply_to` control sender and reply addresses. `recipients.allow` and `recipients.deny` check every To, Cc and Bcc address; deny takes precedence. A `null` recipient allow-list imposes no allow-list restriction at that level, while an empty rule allows no recipients.
+The team's sending policy sets the default for its inboxes. Each inbox can narrow it. For example, if the team allows two From addresses, you can restrict an inbox to one of them. Without an inbox policy, only the inbox's own address is allowed for From and Reply-To. Both policies must allow the message.
 
-Address rules use `addresses` for exact addresses and `domains` for exact domains. Subdomains are not included automatically. A verified domain owned by your team can authorise its localparts; shared `myagent.mx` addresses must be assigned to your team. Extra senders require explicit permission at every policy level. Existing inboxes and credentials do not gain extra senders automatically.
+`allowed_from` and `allowed_reply_to` control sender and reply addresses. `recipients.allow` and `recipients.deny` check every To, Cc and Bcc address. Deny takes precedence. A `null` recipient allow-list imposes no allow-list restriction at that level, while an empty rule allows no recipients.
+
+Address rules use `addresses` for exact addresses and `domains` for exact domains. Subdomains are not included automatically. You can authorise localparts on a verified domain your team owns. Shared `myagent.mx` addresses must be assigned to your team. Extra senders require explicit permission in both policies.
 
 <Steps>
   <Step title="Read the policy with administrative access">
-    Use `GET /mailbox-send-policies/{scope}/{public_id}` through the Management API and keep its exact `ETag`. Set `scope` to `team`, `mailbox`, `api_key`, `oauth_grant` or `agent_registration`, and use that resource's public ID. Integration and mailbox keys cannot manage policies.
+    Use `GET /mailbox-send-policies/{scope}/{public_id}` through the Management API and keep its exact `ETag`. Set `scope` to `team` or `mailbox` and use the public ID of the team or inbox. Use an infrastructure key or an administrative connected app.
 
-    Team policies require `team.read` to read and `team.update` to replace. Inbox policies require `mailbox.admin.read` and `mailbox.admin.manage`; credential policies require `key.read` and `key.*`, respectively.
+    For legacy scopes, use `team.read` to read team policies and `team.update` to replace them. For inbox policies, use `mailbox.admin.read` to read and `mailbox.admin.manage` to replace.
   </Step>
   <Step title="Replace the complete policy">
     Send `PUT` to the same URL with `If-Match` set to the exact `ETag` and a JSON body containing `policy`. Replacement resets omitted settings to their defaults, so retain every restriction you still need. If the policy changed, a `409` requires a fresh read before saving.
   </Step>
   <Step title="Review all applicable restrictions">
-    Confirm the team, inbox and credential policies permit the same From, Reply-To and recipients. Sending-account scopes and an explicit `X-Qubrics-Delivery-Group` header can narrow the eligible accounts further; they cannot widen the credential's access.
+    Confirm both policies permit the From address, Reply-To address and recipients. Sending-account scopes and an explicit `X-Qubrics-Delivery-Group` header can further narrow which accounts the credential can use.
   </Step>
 </Steps>
 
-Qubrics tries an eligible connected account for the exact From address before an eligible managed account for its verified domain. Account weights apply within a compatible tier using the same From address. `alternate_from` contains ordered concrete alternatives; every applicable policy must explicitly permit each alternative. Fallback does not continue after uncertain acceptance.
+Qubrics tries an eligible connected account for the exact From address before an eligible managed account for its verified domain. Account weights apply within a compatible tier using the same From address. If Qubrics falls back to another sender, it follows the order of the inbox's `alternate_from` list. Both policies must list and allow each fallback address. Fallback does not continue after uncertain acceptance.
 
 ## Handle a failed send
 
