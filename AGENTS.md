@@ -6,7 +6,7 @@ This is the tracked source of agent instructions. Local `CLAUDE.md` must remain 
 
 ### Internal architecture confidentiality (default-deny)
 
-**NEVER name any internal tech, infrastructure, vendor, library, language, or implementation detail in any file that ships to `docs.sendmux.ai`.** This is a security and competitive-moat requirement, not a style preference. Mirrors the same rule in `/Users/rj/Desktop/GIT-REPOS/sendmux/CLAUDE.md:56-66`. If it's not on the allowlist below, it is forbidden in every shipped surface:
+**NEVER name internal technology, infrastructure, vendors, libraries, languages or implementation details in files published at `https://qubrics.com/docs`.** Follow the allowlist below across all shipped surfaces:
 
 - All `*.mdx` files (guides, intros, error pages, snippets)
 - `docs.json` (page descriptions, group names, anchors)
@@ -19,7 +19,7 @@ This is the tracked source of agent instructions. Local `CLAUDE.md` must remain 
 
 **Allowlist (OK to name in user-facing docs)**: Amazon SES.
 
-**SDK / CLI / MCP allowlist delta (approved for public developer docs):** SDK language names and public package, import, registry, binary, and server names are allowed when they describe customer-facing developer tooling, not Sendmux's internal implementation. Allowed examples: TypeScript, Python, Go, PHP, Ruby, Rust, `@sendmux/*`, `sendmux-*`, `sendmux.ai/go`, `sendmux/*`, `sendmux`, and `sendmux-mcp`. This does not allow naming the backend/app/infrastructure implementation language, runtime, datastore, host, or vendor stack.
+**SDK / CLI / MCP allowlist (public developer docs only):** Use language names and public package, import, registry, binary and server names to document customer-facing tooling. Use the published name for each tool, including established compatibility names where the reader needs them.
 
 **Use instead**:
 
@@ -37,7 +37,7 @@ This is the tracked source of agent instructions. Local `CLAUDE.md` must remain 
 3. If a leak is found: STOP, fix it, and warn the user before continuing.
 
 Exception: preserve `docs.json` `api.examples.languages` sample-language identifiers. They are generated API example config, not prose; the product repo gate exempts only that JSON path.
-The SDK / CLI / MCP allowlist above also means the grep gate must not fail solely because public developer-tooling pages mention SDK language names or public package names; manual inspection still blocks any sentence that uses those names to reveal Sendmux's backend/app/infrastructure implementation.
+The grep gate allows those public developer-tooling names. During manual review, check that each use describes customer-facing tooling.
 
 `CLAUDE.md` itself, `.claude/`, drafts (`drafts/`, `*.draft.mdx`), and any file listed in `.mintignore` are exempt — they are not shipped. **`CLAUDE.md` MUST stay in `.gitignore`** so this ruleset is never published. (`.gitignore` line 4, `.mintignore` line 8.)
 
@@ -47,7 +47,7 @@ To add a new allowlist entry, the user must explicitly approve it in writing.
 
 ## Project
 
-Sendmux documentation site built on [Mintlify](https://mintlify.com). Sendmux is an intelligent email layer that routes emails through multiple delivery providers. Docs are hosted at `https://docs.sendmux.ai`.
+This repository contains the [Qubrics documentation](https://qubrics.com/docs), built on [Mintlify](https://mintlify.com). Qubrics is building Marketing APIs for AI, a gateway that brings together partner APIs (Gateway), services Qubrics runs (Hosted) and customer accounts (Connectors) under one API key and one prepaid wallet. Email is live and covered by these guides and API references.
 
 ## Commands
 
@@ -56,7 +56,7 @@ Sendmux documentation site built on [Mintlify](https://mintlify.com). Sendmux is
 - `mint update` — update Mintlify CLI if dev environment isn't working
 - `npm run postman:emit` — regenerate `postman/*.postman_collection.json` from the committed `openapi-app.json` + `openapi-sending.json` (never hand-edit the collections)
 - `npm run postman:check` — drift-check the collections; this is the CI gate (`.github/workflows/verify.yml`), and it fails if a spec changed without the matching collection regen
-- Hosted Postman checks/sync use `POSTMAN_API_KEY` from the 1Password item `Sendmux Local Production ENV`; retrieve it with `op` only, never paste or store it.
+- Hosted Postman checks use `POSTMAN_API_KEY` from the Qubrics production environment item in AgentSecrets. Retrieve it with the `op` CLI using the vault and item IDs.
 
 Install CLI: `npm i -g mint`
 
@@ -70,16 +70,17 @@ Install CLI: `npm i -g mint`
 ### Navigation structure (4 tabs)
 
 1. **Guides** (`guides/`) — getting started, domains, sending emails, webhooks, AI integrations. All conceptual + procedural content lives here.
-2. **Management API** (`api-reference/`) — endpoint pages auto-generated from `https://app.sendmux.ai/api/v1/openapi.json`. Local MDX is limited to `introduction.mdx` (one tab-level intro) + `errors.mdx` (the canonical error reference). No per-resource overview pages.
+2. **Management API** (`api/`) — endpoint pages generated from `openapi-app.json`, synced from `https://app.qubrics.com/api/v1/openapi.json`. The standalone introduction and errors pages sit in Overview.
 3. **Mailbox API** (`mailbox-api/`) — endpoint pages generated from `openapi-app.json`. Local MDX is limited to `introduction.mdx` and `errors.mdx`.
-4. **Sending API** (`sending-api/`) — endpoint pages auto-generated from `https://smtp.sendmux.ai/api/v1/openapi.json`. Local MDX is limited to `introduction.mdx` + `errors.mdx`.
+4. **Sending API** (`sending-api/`) — endpoint pages generated from `openapi-sending.json`, synced from `https://smtp.qubrics.com/api/v1/openapi.json`. The standalone introduction and errors pages sit in Overview.
 
-### Two separate APIs
+### API base URLs
 
 | API            | Base URL                 | Purpose                                                                                  |
 | -------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
-| Sending API    | `smtp.sendmux.ai/api/v1` | Email delivery (send, batch send)                                                        |
-| Management API | `app.sendmux.ai/api/v1`  | Read + manage: providers, metrics, logs, billing, domains, mailboxes, API keys, webhooks |
+| Sending API    | `smtp.qubrics.com/api/v1` | Email delivery (send, batch send)                                                        |
+| Management API | `app.qubrics.com/api/v1`  | Read and manage providers, metrics, logs, billing, domains, mailboxes, API keys and webhooks |
+| Mailbox API    | `app.qubrics.com/api/v1`  | Send and manage email with a mailbox-scoped credential                                   |
 
 ## Content patterns
 
@@ -87,7 +88,7 @@ Mirror the patterns Mintlify uses in [their own docs repo](https://github.com/mi
 
 ### Shipped copy quality
 
-These rules are mandatory for every file that ships to `docs.sendmux.ai`.
+These rules apply to every file published at `https://qubrics.com/docs`.
 
 - Write concise, clear, plain English while preserving necessary technical terminology, identifiers, units, numbers and factual qualifications. The `humanize` skill runs once, inside the polish pass below.
 - Follow `automation/docs-authoring-workflow.md` for placement, the polish pass, and preservation before shipping new or materially rewritten reader-facing docs copy.
@@ -164,12 +165,12 @@ import Prereqs from "/snippets/prereqs.mdx";
 
 The Management API and Sending API tabs follow Mintlify's own pattern (see [github.com/mintlify/docs](https://github.com/mintlify/docs)): **one** introduction page at the tab root, **one** errors page, and every endpoint group below them is composed of auto-generated pages from the OpenAPI spec — no handwritten per-resource overviews.
 
-- **Allowed local MDX in `api-reference/`** and `sending-api/`: `introduction.mdx` and `errors.mdx` only. These sit under an "Overview" group at the top of the tab.
+- **Allowed local MDX in `api/`** and `sending-api/`: `introduction.mdx` and `errors.mdx` only. These sit under the Overview group at the top of the tab.
 - **Endpoint groups** (Domains, Providers, Emails, Billing, Webhooks, etc.) contain only OpenAPI-rendered entries — strings like `"POST /emails/send"` in `docs.json`. No per-resource overview pages, no concept docs, no "see X guide" pointer pages.
 - **Where conceptual + procedural content lives**: the Guides tab. If a resource needs a "what it is, how it works, how to use it" walkthrough, that's a guide page (e.g. `guides/domain-management.mdx`, `guides/webhooks-setup.mdx`). The contract reference for that resource (event types, wire payload shape, permissions table) lives at the bottom of the same guide under a `## Reference` section so a guide reader has the contract one scroll away.
 - **Endpoint pages with hand-written prose**: if an endpoint genuinely needs explanation beyond what OpenAPI renders, use the `openapi:` frontmatter and put the prose below — but the page must still live in the OpenAPI-driven group, not as a separate concept page. Prefer adding the prose to the relevant guide instead.
 
-Anti-pattern (do not introduce): a per-resource `overview.mdx` or `introduction.mdx` inside `api-reference/` that duplicates content guides already cover. This was the drift Step F-cleanup removed; future drift in the same direction silently breaks tab consistency (some groups have overviews, others don't) and forces readers to tab-switch for context.
+Keep per-resource overviews in Guides so readers can find concepts and procedures together.
 
 ### Redirects
 
@@ -183,9 +184,9 @@ When a page moves or is renamed, add an entry to the top-level `redirects` array
 
 ### Changelog (Product updates)
 
-`changelog.mdx` at repo root → `https://docs.sendmux.ai/changelog`. RSS auto-published at `/changelog/rss.xml` (`rss: true` frontmatter).
+`changelog.mdx` at repo root → `https://qubrics.com/docs/changelog`. RSS auto-publishes from `/changelog/rss.xml` (`rss: true` frontmatter).
 
-- **Source-of-truth split**: the product repo (`sendmux/CLAUDE.md` → "Product Changelog") owns _what shipped_; this repo owns _format_. Entries arrive from that protocol already code-sourced and scrubbed — never invent content here.
+- The product repo's changelog skill defines what shipped. Follow this repo's format rules for the verified entries it supplies.
 - **Canonical entry shape**: the `{/* */}` template comment in `changelog.mdx` is the single example — follow it, don't duplicate it here.
 - **Format rules**: `<Update label="D Month YYYY">` (date only, no version), newest first; `tags` only from the closed set `New features` / `Improvements` / `Bug fixes` (drives the filter — no new strings); sections ordered named-feature `##` → `## Improvements` → `## Bug fixes`; `rss.title` = standalone one-liner; AU spelling, second person, sentence case.
 - **Never use bullet points in changelog entries.** Write every item as a standalone prose paragraph inside its `<Update>` block.
@@ -197,7 +198,7 @@ When a page moves or is renamed, add an entry to the top-level `redirects` array
 
 Mintlify uses strict MDX, so a single bad construct in one file can silently fail that page's build (the rest of the site still ships, the broken page returns 404 with no obvious error). The traps that actually bit this codebase:
 
-- **No `<email@domain>` autolinks.** Inside an `<Accordion>` / `<Steps>` / any JSX component body, `<contact@sendmux.ai>` parses as a JSX element opening tag and breaks the page. Use the explicit Markdown form instead: `[contact@sendmux.ai](mailto:contact@sendmux.ai)`. Same rule applies to `<https://...>` URL autolinks inside JSX — wrap in `[label](url)`.
+- **Use explicit links inside JSX.** Inside an `<Accordion>`, `<Steps>` or other JSX component, write `[contact@qubrics.com](mailto:contact@qubrics.com)` for email addresses and `[label](url)` for URLs. Angle-bracket autolinks parse as JSX tags and break the page.
 - **No naked `{token}` placeholders outside backticks.** MDX evaluates `{...}` as a JavaScript expression. Always wrap placeholder syntax in inline code: `` `{token}._domainkey.{your-domain}` ``. Plain prose `the {token} value` would try to evaluate `token` as a JS variable and fail.
 - **Tabular forms with empty leading cells** (`| | a | b |`) render unevenly across themes. Give every column a header label.
 - **Mixed quote styles inside one JSX attribute block** (`title='X "Y"'` next to `title="X 'Y'"`) compile but make diffs noisy. Pick one and stick with it per file.
@@ -260,9 +261,8 @@ Before pushing any docs change, run the validation gates listed in [Before decla
 
 ## External links
 
-- Sendmux-owned links are root-relative, `sendmux.ai`, or `*.sendmux.ai`.
+- Qubrics-owned links are root-relative, `qubrics.com` or `*.qubrics.com`. Existing compatibility links may keep their published hosts.
 - Any other MDX link MUST use explicit `<a>` HTML with `rel="nofollow noopener noreferrer"` and `target="_blank"`.
-- Never use Markdown syntax for non-Sendmux external links; it cannot set `rel`.
 - CI runs `npm run external-links:check` and blocks unsafe external links.
 
 ## Terminology
