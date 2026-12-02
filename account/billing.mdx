@@ -13,7 +13,9 @@ keywords:
   ]
 ---
 
-Each self-serve team pays for its resources and usage from a prepaid wallet. New teams start with \$1 in credit. Enterprise support, SLAs and billing follow the team's contract. Prices are in USD.
+Each self-serve team pays for its resources and usage from a prepaid wallet. New teams start with \$1 in credit. Prices are in USD.
+
+Existing Enterprise contracts keep their terms until renewal. New and renewing Enterprise contracts use list prices plus a support and service-level agreement (SLA) package.
 
 ## Billing contact
 
@@ -50,7 +52,7 @@ Usage transactions can be grouped, so the transaction table may show one **Incom
 
 When connected inbox sync launches, Qubrics will skip messages that match your configured warmup tag. Those messages will incur no sync charge.
 
-When email validation launches, Qubrics will charge for a definitive result whether the address is valid or invalid. Provider outages, failed validation calls and timeouts cost \$0.
+When Gateway endpoints launch, outages, vendor errors, timeouts, no-match results and `unknown` results cost \$0. Qubrics bills each completed email validation check that returns a verdict, including `invalid`.
 
 ## Resource charges
 
@@ -91,7 +93,7 @@ Use a monthly limit that covers expected usage but still caps unexpected spend.
 
 ## When the balance reaches zero
 
-Qubrics suspends your team when it processes a balance of \$0 or less. Postpaid Enterprise teams follow the balance terms in their contract.
+Qubrics suspends self-serve teams within about five minutes of their balance reaching \$0 or falling below it. Postpaid Enterprise teams follow the balance terms in their contract.
 
 While your team is suspended, outgoing sends stop and inbound delivery is deferred so sending servers can retry. API calls return HTTP `402` except billing, top-up, API-key management and `/me`. Resource charges stop accruing.
 
