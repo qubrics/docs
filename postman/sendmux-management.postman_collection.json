@@ -2102,10 +2102,10 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"expires_at\": \"<string,null-date-time>\",\n  \"name\": \"<string>\",\n  \"resources\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  ],\n  \"scopes\": [\n    \"<string>\"\n  ]\n}"
+              "raw": "{\n  \"expires_at\": \"<string,null-date-time>\",\n  \"name\": \"<string>\",\n  \"resources\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  ],\n  \"scopes\": [\n    \"<string>\"\n  ],\n  \"spend_limit\": {\n    \"limit_microdollars\": \"<string>\",\n    \"period\": \"<string>\"\n  }\n}"
             },
             "description": {
-              "content": "Creates a team API key and returns its secret once. The calling key limits the scopes, resources and expiry it can grant. A created key remains active if the key that created it is revoked.",
+              "content": "Creates a team API key and returns its secret once. The calling key limits the scopes, resources, expiry and spend limit it can grant. A created key remains active if the key that created it is revoked. Each key has its own spend limit. The team wallet is the overall cap.",
               "type": "text/plain"
             },
             "header": [
@@ -2626,10 +2626,10 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"expires_at\": \"<string,null-date-time>\",\n  \"name\": \"<string>\",\n  \"resources\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  ],\n  \"scopes\": [\n    \"<string>\"\n  ]\n}"
+              "raw": "{\n  \"expires_at\": \"<string,null-date-time>\",\n  \"name\": \"<string>\",\n  \"resources\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  ],\n  \"scopes\": [\n    \"<string>\"\n  ],\n  \"spend_limit\": {\n    \"limit_microdollars\": \"<string>\",\n    \"period\": \"<string>\"\n  }\n}"
             },
             "description": {
-              "content": "Updates the supplied fields. Use If-Match with an ETag from GET to reject concurrent changes. Mail password keys can be revoked only.",
+              "content": "Updates the supplied fields. A capped caller can grant only the same or a lower amount and the same or a shorter period. Use If-Match with an ETag from GET to reject changes to key settings since the last read. Mail password keys can be revoked only.",
               "type": "text/plain"
             },
             "header": [
