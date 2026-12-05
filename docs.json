@@ -52,6 +52,7 @@
                 ]
               },
               "developer-tools/cli",
+              "developer-tools/gateway",
               "developer-tools/postman",
               "developer-tools/integration-connections",
               "developer-tools/mailbox-costs",
@@ -215,6 +216,35 @@
                 "group": "Billing and limits",
                 "pages": ["account/billing", "account/team-limits"]
               }
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Gateway API",
+        "openapi": {
+          "source": "openapi-gateway.json",
+          "directory": "gateway-api"
+        },
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["gateway-api/introduction", "gateway-api/errors"]
+          },
+          {
+            "group": "Discovery",
+            "pages": ["POST /v1/search", "POST /v1/execute"]
+          },
+          {
+            "group": "Email validation",
+            "pages": ["POST /v1/enrichment/validate-email"]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              "POST /v1/account/get-supplier-order",
+              "POST /v1/account/set-supplier-order",
+              "POST /v1/account/usage"
             ]
           }
         ]

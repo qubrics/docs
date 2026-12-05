@@ -1,0 +1,7 @@
+---
+title: "Gateway API errors"
+description: "Handle Gateway API errors, wallet refusals and retry headers."
+keywords: ["Gateway API errors", "402", "429", "Retry-After"]
+---
+
+Gateway errors use the shared response envelope. See the [common API error reference](/api/errors) for the envelope and retry rules. Gateway-specific responses include wallet fields on `402`, team and supplier rate-limit details on `429`, and `Retry-After` on transient dependency failures.
