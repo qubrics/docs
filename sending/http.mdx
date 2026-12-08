@@ -117,7 +117,7 @@ if (!data.ok) {
 
 Use [Sending API errors](/sending-api/errors) for retry and support guidance.
 
-On Free, accepted and in-flight recipients share a limit of 50 per UTC day. When a new request would cross it, Qubrics returns `429 daily_limit_exceeded` before queueing that message. A queued message that reaches a full UTC day waits for the next reset. Wait for the `Retry-After` period or upgrade to Pro.
+Until a team makes its first card-funded top-up, accepted and in-flight recipients share a limit of 50 per UTC day. When a new request would cross it, Qubrics returns `429 daily_limit_exceeded` before queueing that message. A queued message that reaches a full UTC day waits for the next reset. Wait for the `Retry-After` period, or make a card-funded top-up to lift the limit.
 
 ## Related guides
 
