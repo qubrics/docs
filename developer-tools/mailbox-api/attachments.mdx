@@ -13,7 +13,7 @@ raw bytes in the request body, then pass the returned `blob_id` to
 `POST /mailbox/messages/send`. Final outbound messages, including bodies,
 headers, and encoded attachments, must fit inside the 25 MB raw message limit.
 
-Each mailbox can upload up to 50 MB of attachments per clock hour, counted across direct and presigned uploads. Past that, uploads return `429` `rate_limit_exceeded` with a `Retry-After` header set to the seconds left in the hour. Uploads refused for the limit still count toward it, so wait for the next hour rather than retrying.
+Each mailbox can upload up to 50 MB of attachments per clock hour, counted across direct and presigned uploads. Past that, uploads return `429` `rate_limit_exceeded` with a `Retry-After` header set to the seconds left in the hour. Uploads refused for the limit still count toward it, so wait for the next hour rather than retrying. Uploads refused by the request rate limit also return `429` `rate_limit_exceeded`, with a `Retry-After` header set to when that limit resets.
 
 ```bash
 curl -X POST "https://app.qubrics.com/api/v1/mailbox/attachments:upload?filename=invoice.pdf" \
