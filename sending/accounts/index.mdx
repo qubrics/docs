@@ -24,8 +24,8 @@ The app calls these **sending accounts**. The Management API calls the same reso
 
 The managed account is active by default. It is best for first sends and low-volume traffic.
 
-| Setting               | Free                   | Pro                       |
-| --------------------- | ---------------------- | ------------------------- |
+| Setting               | Before a card-funded top-up | After a card-funded top-up |
+| --------------------- | --------------------------- | -------------------------- |
 | Hourly sending limit  | 2 accepted recipients  | No Qubrics speed cap      |
 | Starting daily limit  | 50 accepted recipients | 1,000 accepted recipients |
 | Daily reset           | 00:00 UTC              | 00:00 UTC                 |
@@ -35,9 +35,9 @@ The managed account is active by default. It is best for first sends and low-vol
 
 <SharedSesPolicy />
 
-Pro managed sending has no per-second, per-minute or per-hour Qubrics speed cap, and your team's current daily allowance still applies, including approved increases. Managed sends share Amazon SES account and regional sending limits.
+After a team's first card-funded top-up, managed sending has no per-second, per-minute or per-hour Qubrics speed cap, and your team's current daily allowance still applies, including approved increases. Managed sends share Amazon SES account and regional sending limits.
 
-Free managed-sending limits are fixed. Upgrade to Pro for more capacity. On Pro, **Request increase** appears on **Accounts** at 80% of the managed Amazon SES daily limit. You can also call `POST /providers/shared-amazon-ses-limit-request` from the Management API. Submit the request once; Qubrics reviews it and emails the outcome.
+Until a team's first card-funded top-up, managed sending is limited to 2 accepted recipients per hour and 50 per UTC day. A card-funded top-up lifts that limit. After it, **Request increase** appears on **Accounts** at 80% of the managed Amazon SES daily limit. You can also call `POST /providers/shared-amazon-ses-limit-request` from the Management API. Submit the request once; Qubrics reviews it and emails the outcome.
 
 <Warning>
   If the managed account is inactive and no other active provider exists, sends
@@ -48,7 +48,7 @@ Free managed-sending limits are fixed. Upgrade to Pro for more capacity. On Pro,
 
 Use your own provider when you need higher volume, a specific sender policy, or direct control of account credentials.
 
-Your own providers on Pro and Enterprise have no Qubrics sending caps. Provider limits and any quotas you configure still apply.
+Your own providers have no Qubrics sending caps once the team has made a card-funded top-up. Provider limits and any quotas you configure still apply.
 
 <Steps>
   <Step title="Open Accounts">
