@@ -4,6 +4,19 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="14 December 2026" tags={["New features"]} rss={{ title: "Provider order in the dashboard" }}>
+  ## Provider order page
+
+You can now pick which provider answers your calls to a Qubrics endpoint, and name a fallback for when that provider is down. Set both on the **Provider order** page in your team's dashboard.
+
+Email validation has two providers today. Choose one for its **Primary** slot and, if you want one, a second for its **Fallback** slot. Calls go to your primary first and move to your fallback if the primary is down, and you pay the price of the provider that answers. With **No fallback**, a call fails at $0 when the primary is down.
+
+The page lists every other endpoint with its price too. Free endpoints show **Included**. Email sends start at \$0.0006 per accepted recipient. Save a single endpoint or all your changes at once, and use **Restore default providers** to reset every custom order after you confirm.
+
+Owners, Admins and Developers can use the page. To set the order from code, send one or two supplier IDs to [Set supplier order](/developer-tools/gateway#set-supplier-order). The API calls providers suppliers. Both save with the same rules.
+
+</Update>
+
 <Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Mailbox sends with an invalid attachment type now fail straight away" }}>
   ## Bug fixes
 
