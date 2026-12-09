@@ -234,6 +234,26 @@
             {
               "_postman_previewlanguage": "json",
               "body": "",
+              "code": 429,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "Seconds to wait before retrying.",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "2400"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Hourly attachment upload limit or request rate limit reached. Wait the number of seconds in the `Retry-After` header.",
+              "status": "Too Many Requests"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
               "code": 503,
               "cookie": [],
               "header": [
