@@ -14,6 +14,7 @@ For the Sending API, upload file bytes first and send by `attachment_id`. Inline
 | Sending API binary upload | 18 MiB |
 | Final sent message | 25 MB |
 | Mailbox upload attachment | 7,500,000 bytes |
+| Mailbox uploads per hour | 50,000,000 bytes per mailbox |
 
 Base64 content counts towards the request body size and increases payload size. Upload refs avoid that overhead, but the final encoded email must still fit within the 25 MB message limit.
 
