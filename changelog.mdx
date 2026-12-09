@@ -4,10 +4,17 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
-<Update label="9 December 2026" tags={["Bug fixes"]} rss={{ title: "Clear error when a mailbox reaches its hourly upload limit" }}>
+<Update label="10 December 2026" tags={["Bug fixes"]} rss={{ title: "Clear error when a mailbox reaches its hourly upload limit" }}>
   ## Bug fixes
 
-Mailbox attachment uploads that hit the hourly limit now return `429` `rate_limit_exceeded` with a `Retry-After` header instead of a `503` error. Each mailbox can now upload up to 50 MB of attachments per hour, up from 7.5 MB per hour. Each file is still capped at 7.5 MB. Uploads refused by the request rate limit also return `429` `rate_limit_exceeded` with their own `Retry-After`, where they used to return `503`.
+Mailbox attachment uploads that hit the hourly limit now return `429` `rate_limit_exceeded` with a `Retry-After` header instead of a `503` error. Uploads refused by the request rate limit also return `429` `rate_limit_exceeded` with their own `Retry-After`, where they used to return `503`.
+
+</Update>
+
+<Update label="9 December 2026" tags={["Improvements"]} rss={{ title: "Higher hourly attachment upload limit for mailboxes" }}>
+  ## Improvements
+
+Each mailbox can now upload up to 50 MB of attachments per hour, up from 7.5 MB per hour. Each file is still capped at 7.5 MB.
 
 </Update>
 
