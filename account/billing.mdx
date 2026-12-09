@@ -1,6 +1,6 @@
 ---
 title: "Billing"
-description: "Understand per-event usage charges, manage team balance, and review transactions."
+description: "Understand usage-based pricing, resource fees, top-ups, suspension at zero balance, and transactions."
 keywords:
   [
     "billing",
@@ -13,34 +13,35 @@ keywords:
   ]
 ---
 
-Billing is scoped to each team. Qubrics uses the team balance for billable email and storage usage, then records purchases, usage, auto top-ups, refunds, and adjustments as transactions.
+Billing is scoped to each team. Qubrics has no plans or subscriptions: every team pays for what it uses from a prepaid balance. The balance covers resource fees, email usage and storage. Purchases, fees, usage, auto top-ups, refunds and adjustments appear as transactions.
 
 <Info>
-  Legacy billing changed on 30 September 2026 at 05:00 UTC. Unpaid legacy teams
-  now use Free limits; extra Free teams are read-only until upgraded. Existing
-  resources, balances and paid access remain. Paid legacy teams keep top-ups and
-  use current rates, without an automatic Pro subscription.
+  Pricing changed on 9 December 2026. Free and Pro plans ended, and every team
+  moved to the usage-based pricing on this page. Pro subscriptions were
+  cancelled, so no team pays a monthly plan fee again. Existing resources and
+  balances remain.
 </Info>
 
-## Plans
+## How pricing works
 
-| Plan       | Base price                      | Capacity                                                                 | Balance controls                         |
-| ---------- | ------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| Free       | \$0                             | Fixed Free limits                                                        | Cannot buy credit or use auto top-up     |
-| Pro        | \$7 per team each month + usage | Unlimited* resource capacity. Fair usage applies, and increases require admin approval. No plan-wide accepted-recipient cap.     | Manual and automatic top-ups available  |
-| Enterprise | Custom                          | Contract terms                                                           | Contract terms                           |
+| Item                    | Price                                               |
+| ----------------------- | --------------------------------------------------- |
+| New team                | \$1 credit, added when the team is set up           |
+| Agent mailbox           | \$1 per mailbox each month, prorated daily          |
+| Connected email account | \$0.50 per account each month, prorated daily       |
+| Email usage and storage | Per event, at the [usage rates](#usage-rates) below |
+| Top-ups                 | 5% platform fee on each top-up, minimum top-up \$10 |
+| Enterprise              | List prices plus a support and SLA package          |
 
-With Free, you get two mailboxes and can send to up to 50 provider-accepted recipients per UTC day across all sending routes. These limits are fixed. If you hit one, delete an unused resource or upgrade to Pro. Provider quotas, safety controls, account health restrictions, and managed Amazon SES limits still apply on Pro.
+Every endpoint is open to every team. Messages carry no Qubrics footer.
 
-Messages sent by a Free team add the plain text “Email sent via Qubrics” after supported text and HTML bodies. A blank gap separates it from your message. The footer has no link or Qubrics styling. Pro and Enterprise messages do not add it.
+Enterprise contracts signed before 9 December 2026 keep their terms until renewal. New and renewing Enterprise contracts use list prices plus a support and SLA package. Enterprise is invoiced without the platform fee.
 
-Every account can have one active Free team.
+## Resource fees
 
-Keep your Free team and choose Pro for another.
+Each agent mailbox costs \$1 a month. Each connected email account costs \$0.50 a month, including sending-only accounts. The connected-account fee doesn't apply to agent mailboxes. One price covers each account, however many teammates and keys share it.
 
-A Pro team activates after confirmed checkout.
-
-Paid legacy teams can keep their current billing setup or choose **Upgrade to Pro** on **Billing**. Pro activates after confirmed checkout at $7 per team each month plus usage.
+Qubrics debits resource fees from the team balance once per UTC day. Each day's fee is the monthly price × 12 ÷ 365, so an agent mailbox costs about \$0.033 a day.
 
 ## Billing contact
 
@@ -48,18 +49,18 @@ Checkout asks for the team's billing contact email. It can differ from your sign
 
 Qubrics uses this email for receipts and billing messages. Team membership, not the billing contact, controls ownership and access.
 
-## Current usage rates
+## Usage rates
 
-These rates apply to Free, Pro and preserved paid legacy teams. Enterprise rates follow the team's contract.
+These rates apply to every team. Enterprise rates follow the team's contract.
 
 Qubrics charges each billable event individually. The per-1,000 column is only an equivalent rate for comparison; you do not buy or consume email in blocks of 1,000.
 
 | Activity                                             | Billing unit                           | Rate per unit | Equivalent per 1,000 |
 | ---------------------------------------------------- | -------------------------------------- | ------------- | -------------------- |
-| Outgoing mail through your own or connected provider | Provider-accepted recipient occurrence | \$0.000500    | \$0.50               |
-| Outgoing mail through managed Amazon SES             | Provider-accepted recipient occurrence | \$0.000750    | \$0.75               |
+| Outgoing mail through your own or connected provider | Provider-accepted recipient occurrence | \$0.000600    | \$0.60               |
+| Outgoing mail through managed Amazon SES             | Provider-accepted recipient occurrence | \$0.001000    | \$1.00               |
 | Inbound mail                                         | Distinct mailbox delivery              | \$0.000500    | \$0.50               |
-| Mailbox storage                                      | Decimal GB-month                       | \$0.02        | Not applicable       |
+| Mailbox storage                                      | Decimal GB-month                       | \$0.05        | Not applicable       |
 
 For outgoing mail, each provider-accepted To, CC, or BCC recipient occurrence is billed. Addresses rejected before provider acceptance are not charged.
 
@@ -77,15 +78,46 @@ For [per-mailbox cost readings](/developer-tools/mailbox-costs), storage cost fr
 
 Usage transactions can be grouped, so the transaction table may show one **Incoming email usage** line for several received messages in a short period.
 
+## Gateway calls
+
+Outages, vendor errors, no-match and unknown results cost \$0. A completed check is billed whatever its verdict, including invalid. See [Gateway](/developer-tools/gateway).
+
 ## Balance
 
 The Billing page shows current balance, purchased amount over the last 30 days, and consumed amount over the last 30 days.
 
-When a new team is set up, it receives \$1 in credit. Current usage charges consume that balance even on Free. Once depleted, a Free team cannot buy more credit and must upgrade to Pro. Other eligible teams can top up before retrying a request that failed for insufficient credit.
+When a new team is set up, it receives \$1 in credit. Resource fees and usage draw down that credit first. Any team can top up at any time.
+
+## Zero balance
+
+A team is suspended within a few minutes of its balance reaching \$0. Enterprise teams on post-paid contracts are not suspended.
+
+While a team is suspended:
+
+- Sending is refused.
+- Mail to the team's mailboxes gets a temporary failure, so sending servers retry and nothing is lost if you top up quickly.
+- API requests return HTTP 402 with the balance and a top-up link. Billing, top-up, API key management and `GET /me` still work, so you can check the balance and recover.
+- Resource fees stop, so no debt builds up.
+
+A top-up that brings the balance above \$0 resumes the team automatically. Resource fees restart that UTC day.
+
+Qubrics emails the team when it is suspended, and again after 7 and 25 days. Mailboxes, connected accounts and their data are deleted 30 days after suspension starts.
+
+An agent-created team without an owner can't top up until an owner joins. Its suspension emails and 402 responses include the owner invite link.
+
+## Top-up fee
+
+Each top-up adds a 5% platform fee, shown as its own line before you pay. The fee is the same for every payment method. Your balance receives the full top-up amount: a \$100 top-up costs \$105 and adds \$100 to your balance.
+
+The minimum top-up is \$10, charged as \$10.50. The minimum applies to manual and automatic top-ups. The \$1 new-team credit has no fee.
+
+## Unfunded sending limit
+
+Until a team makes its first card-funded top-up, it can send to at most 50 provider-accepted recipients per UTC day, and 2 per hour through managed Amazon SES. The first card-funded top-up lifts the limit. New-team credit and promo credit don't. See [Team limits](/account/team-limits#email-volume).
 
 ## Manual top-up
 
-Manual top-up is available to Pro, Enterprise and preserved paid legacy teams. Choose how much you want to add and complete checkout. The supported amounts are:
+Every team can top up its balance. Choose how much you want to add and complete checkout. The supported amounts are:
 
 ```text
 $10, $20, $50, $100, $250, $500, $1,000, $2,500, $5,000
@@ -97,14 +129,14 @@ The balance updates after the purchase completes.
 
 ## Auto top-up
 
-On Free, you can't use auto top-up. For eligible teams, it adds balance when the team's balance drops below a threshold.
+Auto top-up adds balance when the team's balance drops below a threshold. Each automatic top-up includes the 5% platform fee.
 
 Add a default payment method before enabling automatic top-ups.
 
-| Setting           | Options                                                          |
-| ----------------- | ---------------------------------------------------------------- |
-| Balance threshold | \$1, \$5, \$10, \$25, \$50, \$100, \$200, \$500                  |
-| Top-up amount     | \$10, \$20, \$50, \$100, \$200, \$500, \$1,000, \$2,000          |
+| Setting           | Options                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| Balance threshold | \$1, \$5, \$10, \$25, \$50, \$100, \$200, \$500                            |
+| Top-up amount     | \$10, \$20, \$50, \$100, \$200, \$500, \$1,000, \$2,000                    |
 | Monthly limit     | \$10, \$25, \$50, \$100, \$250, \$500, \$1,000, \$2,000, \$5,000, \$10,000 |
 
 Use a monthly limit that covers expected usage but still caps unexpected spend.
@@ -121,7 +153,7 @@ Alerts are sent at most once every 24 hours for the same team and user.
 
 ## Transactions
 
-The transaction table shows balance movements with type, amount, date, and description. Use it to reconcile purchases, auto top-ups, usage, refunds, and manual adjustments.
+The transaction table shows balance movements with type, amount, date, and description. Use it to reconcile purchases, top-up fees, auto top-ups, resource fees, usage, refunds, and manual adjustments.
 
 ## API access
 
@@ -138,7 +170,7 @@ Use the Management API to read balance, summary, and transaction history from yo
     Handle billing errors on sending requests.
   </Card>
   <Card title="Team limits" icon="gauge" href="/account/team-limits">
-    Review Free hard limits and Pro capacity.
+    Review resource limits and the unfunded sending limit.
   </Card>
   <Card title="Mailboxes" icon="inbox" href="/mailboxes">
     Use sender rules to reject unwanted inbound mail before it is billed.

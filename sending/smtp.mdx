@@ -77,11 +77,11 @@ SMTP `250` confirms acceptance for background sending, though delivery can still
 
 `452 4.3.1 Insufficient credits.` means the message was not accepted.
 
-## Free daily limit
+## Unfunded daily limit
 
-Free teams can send to 50 accepted recipients per UTC day across SMTP and HTTP. Qubrics reserves capacity before returning `250`, so concurrent SMTP sessions cannot cross the cap.
+Until a team makes its first card-funded top-up, it can send to 50 accepted recipients per UTC day across SMTP and HTTP. Qubrics reserves capacity before returning `250`, so concurrent SMTP sessions cannot cross the cap.
 
-When no daily capacity remains, SMTP returns `550 5.7.1 Daily sending limit reached. Upgrade to Pro to continue.` The message is not queued. Retry after `00:00 UTC` or upgrade the team to Pro.
+When no daily capacity remains, SMTP returns a `550 5.7.1` rejection. The message is not queued. Retry after `00:00 UTC`, or make a card-funded top-up to lift the limit.
 
 ## Related guides
 

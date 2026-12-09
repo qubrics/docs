@@ -33,7 +33,7 @@ curl https://app.qubrics.com/api/v1/providers \
   -H "Authorization: Bearer smx_root_your_key_here"
 ```
 
-API keys are scoped to a team and carry permissions. Create and manage them under **Settings > API Keys** in the Qubrics app. New Free teams include **2 active credentials** across manual API keys and connected apps. Manual keys include root keys, send-only keys, and mailbox-scoped keys. Free limits are fixed. Remove credentials until usage is below the limit, or upgrade to Pro when you need more capacity. See [Team limits](/account/team-limits).
+API keys are scoped to a team and carry permissions. Create and manage them under **Settings > API Keys** in the Qubrics app. Active credentials across manual API keys and connected apps count towards your team's credential limit. Manual keys include root keys, send-only keys, and mailbox-scoped keys. When you need more, remove a credential or request an increase. See [Team limits](/account/team-limits).
 
 ### Permissions
 
@@ -162,7 +162,7 @@ Use the Management API's **Sending accounts** group to manage accounts used by t
 
 Connected account setup still starts in the Qubrics app. After connection, the API can read, activate, deactivate, delete, and update safe account metadata.
 
-The shared Amazon SES account is protected. You can read, activate, or deactivate it. Free limits are fixed. Eligible Pro teams can request a daily limit review at 80% usage. You cannot edit its credentials, quotas, routing weight, sender defaults, or delete it through the API.
+The shared Amazon SES account is protected. You can read, activate, or deactivate it. A team that has made a card-funded top-up can request a daily limit review. You cannot edit its credentials, quotas, routing weight, sender defaults, or delete it through the API.
 
 ## Conventions
 

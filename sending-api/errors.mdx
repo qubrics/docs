@@ -74,11 +74,11 @@ These codes are shared with the Management API. Their semantics are identical to
 
 ### billing_restricted
 
-**HTTP 403**: Sending is blocked by the team's billing status. Review **Billing** before retrying. A Free team with depleted credit must upgrade to Pro. Contact support if a paid team is unexpectedly read-only.
+**HTTP 403**: Sending is blocked by the team's billing status. Review **Billing** before retrying. A team suspended at zero balance resumes after a top-up. Contact support if a funded team is unexpectedly blocked.
 
 ### daily_limit_exceeded
 
-**HTTP 429**: A Free team's accepted and in-flight recipients have reached the limit of 50 for the current UTC day. The message is rejected before it enters the delivery queue. Wait for the `Retry-After` period or upgrade the team to Pro before retrying.
+**HTTP 429**: The team has not yet made a card-funded top-up, and its accepted and in-flight recipients have reached the limit of 50 for the current UTC day. The message is rejected before it enters the delivery queue. Wait for the `Retry-After` period, or make a card-funded top-up to lift the limit, before retrying.
 
 In a batch response, individual messages can fail with `daily_limit_exceeded` while earlier messages are queued. If every message hits the daily cap, the whole request returns this code.
 

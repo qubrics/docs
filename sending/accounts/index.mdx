@@ -199,10 +199,10 @@ Connected account setup still starts in the Qubrics app. After connection, the A
 
 <Warning>
   The shared Amazon SES account is managed by the platform. API clients can
-  read it, activate or deactivate it, and request a daily limit review for an
-  eligible Pro team. They cannot edit its credentials, quotas,
+  read it, activate or deactivate it, and request a daily limit review once the
+  team has made a card-funded top-up. They cannot edit its credentials, quotas,
   routing weight, or sender defaults, and cannot delete it. You can edit its
-  template variables. Free limits are fixed.
+  template variables.
 </Warning>
 
 ## Advanced settings
@@ -233,10 +233,9 @@ See [Template variables](/sending/template-variables) for the key rule, value li
 
 ## Account limits
 
-| Plan | Your own sending accounts | More capacity |
-| ---- | ------------------------- | ------------- |
-| Free | 1; the managed account does not count | Delete an account or upgrade to Pro |
-| Pro | Unlimited*, subject to fair usage. The app shows your current allowance. | Request an increase at 80% usage for Qubrics admin approval. |
+Your own and connected sending accounts count towards your team's limit. The managed account does not. The app shows your current usage and limit. When you need more, select **Request increase**. See [Team limits](/account/team-limits).
+
+Each connected email account costs \$0.50 a month, including sending-only accounts. See [Billing](/account/billing#resource-fees).
 
 ## Related guides
 
