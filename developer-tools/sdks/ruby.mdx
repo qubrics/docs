@@ -17,7 +17,7 @@ Use the Ruby SDK when your application needs gems for the Sending, Mailbox, or M
 <Info>
   For API-key authentication, Sending clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
   `smx_mbx_` keys or scoped `smx_agent_` tokens. Management API-key clients require
-  team-scoped `smx_root_` keys.
+  team-scoped `smx_int_` or `smx_root_` keys.
 </Info>
 
 ## Requirements
@@ -109,7 +109,7 @@ Surface gems expose `Qubrics::Sending::Client`, `Qubrics::Mailbox::Client`, and 
 | --- | --- | --- | --- |
 | Sending | `qubrics-sending` | `Qubrics::Sending::Client`, `client.emails` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
 | Mailbox | `qubrics-mailbox` | `Qubrics::Mailbox::Client`, `client.mailbox_api` | `smx_mbx_` or scoped `smx_agent_` |
-| Management | `qubrics-management` | `Qubrics::Management::Client`, `client.mailboxes` | `smx_root_` |
+| Management | `qubrics-management` | `Qubrics::Management::Client`, `client.mailboxes` | `smx_int_` or `smx_root_` |
 
 <Note>
   Durable `smx_agent_` tokens are mailbox-compatible and include `mailbox.read`

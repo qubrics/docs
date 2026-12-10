@@ -23,7 +23,7 @@ Use the `qubrics` CLI when you want terminal access to the same Management, Mail
   API-key Sending commands accept a send-capable `smx_mbx_` key or owner-approved
   agent profile. Mailbox commands accept `smx_mbx_` keys or durable agent
   profiles. Management API-key commands require team-scoped
-  `smx_root_` keys.
+  `smx_int_` or `smx_root_` keys.
 </Info>
 
 ## Install
@@ -146,7 +146,7 @@ An API command first uses `QUBRICS_ACCESS_TOKEN` when set. Supplying an API key 
 
 See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained `SENDMUX_*` settings, webhook headers and MCP tool names.
 
-Before running the API call, the CLI checks that the key or profile matches the command surface. A management command fails early when it receives a mailbox-compatible key, and sending commands fail early when they receive a root key. Mailbox commands accept `smx_mbx_` keys and durable `smx_agent_` profiles. API permissions still apply, so a durable read token cannot send email before owner acceptance and approval.
+Before running the API call, the CLI checks that the key or profile matches the command surface. A management command fails early when it receives a mailbox-compatible key, and sending commands fail early when they receive an `smx_int_` or `smx_root_` key. Mailbox commands accept `smx_mbx_` keys and durable `smx_agent_` profiles. Management commands accept `smx_int_` and `smx_root_` keys. API permissions still apply, so a durable read token cannot send email before owner acceptance and approval.
 
 ## Run commands
 

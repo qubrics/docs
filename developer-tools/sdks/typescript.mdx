@@ -17,7 +17,7 @@ Use the TypeScript SDK when your application needs package-managed clients for o
 <Info>
   For API-key authentication, Sending clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
   `smx_mbx_` keys or scoped `smx_agent_` tokens. Management API-key clients require
-  team-scoped `smx_root_` keys.
+  team-scoped `smx_int_` or `smx_root_` keys.
 </Info>
 
 ## Requirements
@@ -105,7 +105,7 @@ Surface packages expose `createSendingClient`, `createMailboxClient`, and `creat
 | --- | --- | --- | --- |
 | Sending | `@qubrics/sending` | `createSendingClient` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
 | Mailbox | `@qubrics/mailbox` | `createMailboxClient` | `smx_mbx_` or scoped `smx_agent_` |
-| Management | `@qubrics/management` | `createManagementClient` | `smx_root_` |
+| Management | `@qubrics/management` | `createManagementClient` | `smx_int_` or `smx_root_` |
 
 <Note>
   Durable `smx_agent_` tokens are mailbox-compatible and include `mailbox.read`

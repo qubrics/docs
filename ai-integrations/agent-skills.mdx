@@ -145,7 +145,7 @@ npx skills update
 | Application code | Use an SDK package. |
 | Endpoint detail or uncommon operation | Use the API reference. |
 
-Use send-capable `smx_mbx_` keys or owner-approved Sending-resource `smx_agent_` tokens for Sending work. Use `smx_mbx_` keys or durable read `smx_agent_` tokens for allowed Mailbox work. Use team-scoped `smx_root_` keys for Management work. A durable read token does not include `email.send`.
+Use send-capable `smx_mbx_` keys or owner-approved Sending-resource `smx_agent_` tokens for Sending work. Use `smx_mbx_` keys or durable read `smx_agent_` tokens for allowed Mailbox work. Use team-scoped `smx_int_` or `smx_root_` keys for Management work. A durable read token does not include `email.send`.
 
 When an agent has no Qubrics credential, start with [agent access](/ai-integrations/agent-access). Run `qubrics agent:register <profile>` to create a private profile with a durable read credential. Invite the human owner during registration or with `qubrics agent:invite-owner owner@example.com --profile <profile>`. Once the owner accepts and approves sending, Sending commands exchange the durable credential for a one-hour delegated token automatically. If an agent-auth endpoint returns `429`, wait for `Retry-After` before retrying.
 

@@ -4,6 +4,21 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="10 December 2026" tags={["New features"]} rss={{ title: "One kind of API key, set by what it can do" }}>
+  ## One kind of API key
+
+Every new API key is now the same kind of key. You choose what it can do, which resources it can use, how much it can spend and when it expires. The old key types are now starting points on the new **Create API key** page, such as **Full access**, **Sending** and **Mailbox access**.
+
+Set each category to **None**, **Read** or **Write**, then change single permissions inside it. Search finds permissions and the endpoints they open. A key that holds a whole category also gets permissions added to that category later.
+
+You can limit a key to chosen mailboxes, sending accounts or delivery groups, though a key limited to more than one mailbox sends through the Mailbox API only. A key can also carry a spend limit per day or month, and an expiry. A paid call that would pass the key's spend limit gets `402` with code `key_spend_limit_exceeded`.
+
+Each key now has its own page, where you can change its permissions, resources, spend limit and expiry. To use a key as a mailbox's IMAP/SMTP password, limit it to that one mailbox and tick the password option. A password key has full access to that mailbox, never expires, has no spend limit and cannot be edited.
+
+Your existing keys keep working exactly as before, with the same secrets and the same access. An existing key reaches **Enrichment** only after you add that permission on its page, even if it has **Full access**, while a new **Full access** key has it from the start. See [API keys](/account/api-keys).
+
+</Update>
+
 <Update label="10 December 2026" tags={["Bug fixes"]} rss={{ title: "Clear error when a mailbox reaches its hourly upload limit" }}>
   ## Bug fixes
 

@@ -17,7 +17,7 @@ Use the PHP SDK when your application needs Composer packages for one or more Qu
 <Info>
   For API-key authentication, Sending clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
   `smx_mbx_` keys or scoped `smx_agent_` tokens. Management API-key clients require
-  team-scoped `smx_root_` keys.
+  team-scoped `smx_int_` or `smx_root_` keys.
 </Info>
 
 ## Requirements
@@ -122,7 +122,7 @@ $mailboxes = ClientFactory::createMailboxesApi(
 | --- | --- | --- | --- |
 | Sending | `qubrics/sending` | `createEmailsApi`, `createMetaApi` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
 | Mailbox | `qubrics/mailbox` | `createMailboxAPIApi` | `smx_mbx_` or scoped `smx_agent_` |
-| Management | `qubrics/management` | `createMailboxesApi`, `createDomainsApi`, `createWebhooksApi` | `smx_root_` |
+| Management | `qubrics/management` | `createMailboxesApi`, `createDomainsApi`, `createWebhooksApi` | `smx_int_` or `smx_root_` |
 
 <Note>
   Durable `smx_agent_` tokens are mailbox-compatible and include `mailbox.read`

@@ -118,20 +118,14 @@ No. You do not add or verify a domain in Qubrics when you send through your own 
   <Step title="Create a sending key, for SMTP and HTTP">
     Skip this step if you only plan to send over hosted MCP.
 
-    Open **API Keys**, select **Create API Key**, and choose the **Sending key**
-    type. Pick whether the key routes through all providers, selected providers,
-    or a delivery group.
+    Open **API Keys**, select **Create API key**, and pick the **Sending**
+    starting point. Under **Resources**, keep **All team resources** to route
+    through every provider, or choose **Only selected** and pick sending
+    accounts or a delivery group.
 
-    <Frame caption="Choose Sending Key. It covers the API, the CLI, MCP and AI agents.">
-      <img
-        src="/images/use-cases/cold-email-sending-key.png"
-        alt="The Qubrics Create API Key dialog with Infrastructure Key, Sending Key and Mailbox Key options, with Sending Key selected"
-      />
-    </Frame>
-
-    Copy the `smx_mbx_` value straight into your secrets manager. It is shown
+    Copy the `smx_int_` value straight into your secrets manager. It is shown
     once. See [Create a key](/account/api-keys#create-a-key) and
-    [Key types](/account/api-keys#key-types).
+    [Starting points](/account/api-keys#starting-points).
 
     Then send:
 
@@ -144,7 +138,7 @@ No. You do not add or verify a domain in Qubrics when you send through your own 
 
   <Step title="Or connect an AI client over MCP">
     Hosted MCP authorises a connected app and issues its own short-lived tokens.
-    It does not use a sending key, and connected apps never create `smx_mbx_`
+    It does not use a sending key, and connected apps never create API key
     secrets. See [Connected apps](/account/api-keys#connected-apps) and the next
     section.
   </Step>

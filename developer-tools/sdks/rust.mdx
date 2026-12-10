@@ -17,7 +17,7 @@ Use the Rust SDK when your application needs clients for the Sending, Mailbox, o
 <Info>
   For API-key authentication, Sending clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
   `smx_mbx_` keys or scoped `smx_agent_` tokens. Management API-key clients require
-  team-scoped `smx_root_` keys.
+  team-scoped `smx_int_` or `smx_root_` keys.
 </Info>
 
 ## Requirements
@@ -127,7 +127,7 @@ pub async fn send_welcome() -> qubrics::Result<()> {
 | --- | --- | --- | --- |
 | Sending | `qubrics::sending` | `SendingClient`, `qubrics::sending` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
 | Mailbox | `qubrics::mailbox` | `MailboxClient`, `qubrics::mailbox` | `smx_mbx_` or scoped `smx_agent_` |
-| Management | `qubrics::management` | `ManagementClient`, `qubrics::management` | `smx_root_` |
+| Management | `qubrics::management` | `ManagementClient`, `qubrics::management` | `smx_int_` or `smx_root_` |
 
 <Note>
   `sending`, `mailbox`, and `management` are modules inside the `qubrics` crate. They are not separate installable crates.

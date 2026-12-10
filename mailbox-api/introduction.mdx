@@ -35,7 +35,7 @@ curl https://app.qubrics.com/api/v1/mailbox/me \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
-Manual mailbox credentials are scoped to one mailbox. The same credential is also accepted as the mailbox password for SMTP submission and IMAP retrieval. Connected-app tokens can be granted one or more mailboxes, and each mailbox request is limited to that granted set. Agent access tokens use the `smx_agent_` prefix and are limited by their granted scopes. Root API keys are rejected on Mailbox API endpoints.
+An API key reaches the mailboxes selected under its resources, or every mailbox in the team when none are selected. A key used as a mailbox's IMAP/SMTP password, and older mailbox keys, are scoped to one mailbox and are also accepted as the mailbox password for SMTP submission and IMAP retrieval. Connected-app tokens can be granted one or more mailboxes, and each mailbox request is limited to that granted set. Agent access tokens use the `smx_agent_` prefix and are limited by their granted scopes. Older `smx_root_` keys are rejected on Mailbox API endpoints.
 
 OAuth access tokens are for HTTP requests; they are not SMTP or IMAP passwords.
 

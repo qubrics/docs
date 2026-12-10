@@ -1,19 +1,20 @@
 ---
 title: "API keys"
-description: "Create, scope, rotate, and revoke Qubrics API keys."
+description: "Create Qubrics API keys with chosen permissions, resources, spend limit and expiry, then rotate or revoke them."
 keywords:
   [
     "API keys",
     "scopes",
     "permissions",
+    "spend limit",
+    "key expiry",
     "rotation",
     "revocation",
-    "sending key",
-    "mailbox key",
+    "IMAP/SMTP password",
   ]
 ---
 
-API keys authenticate applications, scripts, mail clients, and automation. Keys are shown once when created or rotated, so store them in your secrets manager immediately.
+API keys authenticate applications, scripts, mail clients, and automation. Every new key is the same kind of key. You decide what it can do, which resources it can use, how much it can spend and when it expires. Keys are shown once when created or rotated, so store them in your secrets manager immediately.
 
 Connected apps are different. They appear on the same credentials page for management, but they use short-lived tokens instead of manual API keys.
 
@@ -21,33 +22,128 @@ Connected apps are different. They appear on the same credentials page for manag
 
 | Credential class       | Created by                                       | Secret lifetime                                       | Where to manage it                                                                         |
 | ---------------------- | ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Manual API key**     | A team member creates a key in Qubrics.          | Long-lived until you rotate or revoke it.             | **API Keys** with the **Manual keys** filter.                                              |
+| **Manual API key**     | A team member creates a key in Qubrics.          | Until it expires, or until you rotate or revoke it.   | **API Keys** with the **Manual keys** filter.                                              |
 | **Connected app**      | You authorise an app through OAuth, such as MCP. | 15-minute access tokens with rotating refresh tokens. | **API Keys** with the **Connected apps** filter.                                           |
 | **Agent access token** | An agent registers through agent access.         | Durable for reads; one hour for delegated sending.    | Agent access flow, then the **Agent access** card on the team page after owner acceptance. |
 
 Revoking a manual API key stops that key. Disconnecting a connected app stops that app refreshing access and using its existing connection.
 
-## Key types
-
-| Key type               | Use it for                                                                            | Secret prefix |
-| ---------------------- | ------------------------------------------------------------------------------------- | ------------- |
-| **Infrastructure key** | Team automation, providers, routing, billing, logs, domains, mailboxes, and webhooks. | `smx_root_`   |
-| **Sending key**        | Sending mail through the Sending API, SMTP, CLI tools, MCP clients, or agents.        | `smx_mbx_`    |
-| **Mailbox key**        | API, IMAP, and SMTP access for one mailbox.                                           | `smx_mbx_`    |
-| **Mailbox Integration** | Let integrations create and use inboxes across your team.                            | `smx_int_`    |
-| **Agent token**        | Constrained mailbox access for a self-registered agent.                               | `smx_agent_`  |
-
-Sending keys and mailbox keys share the `smx_mbx_` prefix. Owner-approved agent tokens use `smx_agent_`. Permissions, token resource, and sending scope decide what each credential can do.
-
-The durable agent token includes `mailbox.read` and `email.receive`, not `email.send`. After the owner joins and approves sending, the agent can exchange it for a one-hour Sending-resource `smx_agent_` token through [agent access](/ai-integrations/agent-access).
-
-Owners approve or revoke agent sending from the **Agent access** card on the
-team page after accepting the agent invite.
-
 <Note>
   Active credentials across manual API keys and connected apps count towards
   your team's credential limit. When you need more, remove a credential or
   request an increase. See [Team limits](/account/team-limits).
+</Note>
+
+## Create a key
+
+<Steps>
+  <Step title="Open the create page">
+    Open **API Keys** in the team workspace and select **Create API key**. To
+    start from one mailbox, select **Create key** on that mailbox's page.
+  </Step>
+  <Step title="Name the key and pick a starting point">
+    Give the key a name, such as `Production backend`. Then pick a starting
+    point. Each one fills in the permissions, and you can change them before you
+    create the key.
+  </Step>
+  <Step title="Set permissions, resources, spend limit and expiry">
+    Adjust the permissions, then choose resources, an optional spend limit and an
+    optional expiry. The summary beside the form shows what the key can do.
+  </Step>
+  <Step title="Store the secret">
+    Select **Create API key** and copy the secret. Qubrics will not show it
+    again.
+  </Step>
+</Steps>
+
+The **Do this in code** panel beside the form shows the API request and the CLI command that create the same key.
+
+### Starting points
+
+| Starting point          | What it fills in                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| **Full access**         | Every permission, including permissions and categories added later. The key can make paid calls.  |
+| **Read only**           | **Read** on every category that has read permissions.                                               |
+| **Sending**             | **Send email**.                                                                                     |
+| **Mailbox access**      | **Send email** and **Write** on **Mailboxes**.                                                      |
+| **Mailbox integration** | **Send email**, **Write** on **Mailboxes**, and mailbox management and provisioning under **Account**. |
+| **Custom**              | Nothing. Choose each permission yourself.                                                           |
+
+Changing any permission after you pick a starting point switches it to **Custom**.
+
+## Permissions
+
+Permissions are grouped into categories: **Account**, **Email**, **Mailboxes** and **Enrichment**. Set each category to **None**, **Read** or **Write**. Write includes read. Open a category to set a single permission inside it to a different level. Search finds permissions and the endpoints they open.
+
+A key that holds a whole category also gets permissions added to that category later, at the level it holds. A key that holds single permissions keeps only those permissions.
+
+In code, a permission is a scope:
+
+| Scope                 | Grants                                                    |
+| --------------------- | --------------------------------------------------------- |
+| `*`                   | Full access, including categories added later.            |
+| `<category>.read`     | Read on a whole category, such as `email.read`.           |
+| `<category>.write`    | Read and write on a whole category, such as `mailbox.write`. |
+| `<permission>.read`   | Read on one permission, such as `webhook.read`.           |
+| `<permission>.write`  | Read and write on one permission, such as `sending.write`. |
+
+The free `GET /permissions` endpoint in the [Management API](/api/introduction) lists every category, permission, level and endpoint. Scope names from earlier keys still open the same endpoints.
+
+## Resources
+
+By default a key can use every resource in your team. Choose **Only selected** to limit it to chosen mailboxes, sending accounts or delivery groups. A resource type with nothing selected stays open.
+
+A key limited to some mailboxes reaches only those mailboxes. Other mailboxes answer as if they do not exist, the mailbox list returns only the selected ones, and the key cannot create a mailbox. A key limited to exactly one mailbox does not need to name it on each call.
+
+<Warning>
+  A key limited to more than one mailbox sends through the Mailbox API only,
+  not the Sending API or SMTP. For the Sending API or SMTP, select one mailbox
+  or leave all mailboxes unselected.
+</Warning>
+
+## Spend limit
+
+A key has no spend limit by default, so your team wallet is the only limit. Choose **Up to a limit** to set a limit in US dollars per day or per month. The limit counts every wallet charge the key makes.
+
+A paid call that would pass the limit gets `402` with code `key_spend_limit_exceeded`. The response includes `limit_microdollars`, `spent_microdollars` and `resets_at`. Free calls keep working. The wallet has its own `402` with code `insufficient_balance`, which means the team wallet is too low. See [API errors](/api/errors#key_spend_limit_exceeded).
+
+## Expiry
+
+A key never expires by default. You can set it to expire in 30 days, 90 days or 1 year. After that, every request made with it is refused, the same as a revoked key. To replace an expired key, create a new one.
+
+## Use a key as an IMAP/SMTP password
+
+A key can also be the IMAP/SMTP password for one hosted mailbox. Select only that mailbox under **Resources**, set **Mailboxes** to **Write**, allow **Send email**, then tick **Also use as this mailbox's IMAP/SMTP password**. Sign in to a mail client with the mailbox address and this key.
+
+A password key has these limits:
+
+- It gives full access to one hosted mailbox only.
+- It cannot be edited. To change it, revoke it and create a new one.
+- It never expires and has no spend limit.
+
+## Edit a key
+
+Select a key in the list to open its page. The page shows its permissions by category, the scopes to copy, its resources, its spend against the limit, its expiry and its requests over the last 30 days.
+
+Members who can manage API keys can change the permissions, resources, spend limit and expiry. Changes apply within a minute. Revoked, expired and password keys cannot be edited.
+
+## Keys created before this change
+
+Keys created earlier keep working exactly as before and keep what they can open today. Their secrets keep their prefix: `smx_root_`, `smx_int_` or `smx_mbx_`. New keys start with `smx_int_`, and password keys with `smx_mbx_`.
+
+An existing key reaches **Enrichment** only after its owner adds that permission on the key's page, even if it has **Full access**. A new **Full access** key has it from the start.
+
+## Manage keys in code
+
+The Management API can create, list, read, update and revoke keys. See the **API keys** group in the [Management API reference](/api/introduction). Creating a key returns its secret once.
+
+A key can never give another key more than it holds: no wider scopes, no other resources, no later expiry, and no higher spend limit. A key with a spend limit cannot create a key without one. A key cannot raise its own access. A key you create keeps working if the key that created it is revoked.
+
+<Note>
+  The Qubrics SDK Mailbox and Sending clients, and the CLI's mailbox and
+  sending commands, currently accept only `smx_mbx_` keys and agent tokens. Use
+  an `smx_int_` key with the Management clients or call the Mailbox and
+  Sending APIs directly.
 </Note>
 
 ## Connected apps
@@ -56,7 +152,7 @@ Connected apps let tools such as MCP act with the product lines you authorise. D
 
 When a connected app asks for Management access, permissions are grouped by area, including Analytics, Billing, Domains, Email, Keys, Logs, Mailboxes, Providers, Routing, Team, and Webhooks. Each group can be set to **None**, **Read**, **Full**, or **Customise**, so you can review broad access quickly and open individual scopes only when needed.
 
-Connected apps do not create `smx_root_` or `smx_mbx_` secrets. They are listed separately from manual API keys so you can see which app is connected, which product lines it can use, which mailbox set is selected, who authorised it, when it was last used, and how many requests it has made.
+Connected apps do not create API key secrets. They are listed separately from manual API keys so you can see which app is connected, which product lines it can use, which mailbox set is selected, who authorised it, when it was last used, and how many requests it has made.
 
 To manage connected apps:
 
@@ -73,42 +169,17 @@ To manage connected apps:
 
 Re-authorising the same app updates the existing connection instead of creating unused manual API keys. If you choose fewer product lines or mailboxes during re-authorisation, removed tools and mailbox targets stop being available to that app.
 
-## Create a key
+## Agent tokens
 
-<Steps>
-  <Step title="Open API keys">Open **API Keys** in the team workspace.</Step>
-  <Step title="Choose the key type">
-    Select **Create API Key**, then choose the key type. Sending keys can route
-    through all providers, selected providers, or delivery groups.
-  </Step>
-  <Step title="Store the secret">
-    Copy the generated `smx_root_`, `smx_mbx_`, or `smx_int_` value. Qubrics will not show it
-    again.
-  </Step>
-</Steps>
+Self-registered agents use `smx_agent_` tokens. The durable agent token includes `mailbox.read` and `email.receive`, not `email.send`. After the owner joins and approves sending, the agent can exchange it for a one-hour Sending-resource `smx_agent_` token through [agent access](/ai-integrations/agent-access).
 
-## Scopes and presets
-
-Infrastructure keys use role presets such as **Full Access**, **Read Only**, **Provider Admin**, **Billing Admin**, and **Webhook Admin**.
-
-### Mailbox Integration
-
-Select **Mailbox Integration** when you create a key. Enter a name and optional description. The fixed role can create and use inboxes across your team. It requires email access permission.
-
-Sending and mailbox keys use mailbox permissions:
-
-| Permission                | Allows                                |
-| ------------------------- | ------------------------------------- |
-| `email.send`              | Send email through HTTP or SMTP.      |
-| `email.receive`           | Receive email through mailbox access. |
-| `mailbox.read`            | Read mailbox folders and messages.    |
-| `mailbox.settings.update` | Update mailbox identity and settings. |
+Owners approve or revoke agent sending from the **Agent access** card on the team page after accepting the agent invite.
 
 ## Rotate a key
 
 Use rotation when a key may have leaked, when a team member leaves, or as part of regular credential hygiene.
 
-1. Select the rotate action beside the key.
+1. Open the key's page and select **Rotate**.
 2. Copy the new secret when it appears.
 3. Deploy the new secret to every system that uses it.
 4. Revoke the old key once all callers have moved.
@@ -119,25 +190,25 @@ If your team is already at the API key limit, Qubrics requires the old key to be
 
 Revocation is immediate. Any system still using the key loses access. Create and test a replacement before revoking a production key.
 
-Mailbox keys also stop working while their mailbox is suspended, and work again after the mailbox is resumed.
+Password keys and older mailbox keys also stop working while their mailbox is suspended, and work again after the mailbox is resumed.
 
 ## Related guides
 
 <Columns cols={2}>
   <Card title="Send by HTTP" icon="code" href="/sending/http">
-    Use a sending key to queue messages through the API.
+    Use a key with **Send email** to queue messages through the API.
   </Card>
   <Card
     title="Delivery groups"
     icon="route"
     href="/sending/accounts/delivery-groups"
   >
-    Route sending keys through selected provider groups.
+    Limit a key to selected provider groups.
   </Card>
   <Card title="Mailboxes" icon="inbox" href="/mailboxes">
-    Create mailbox keys and per-integration passwords.
+    Create a key for one mailbox or its IMAP/SMTP password.
   </Card>
   <Card title="API errors" icon="triangle-exclamation" href="/api/errors">
-    Handle authentication, permission, and rate-limit errors.
+    Handle authentication, permission, spend-limit and rate-limit errors.
   </Card>
 </Columns>

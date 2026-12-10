@@ -96,7 +96,7 @@ Address rules use `addresses` for exact addresses and `domains` for exact domain
 
 <Steps>
   <Step title="Read the policy with administrative access">
-    Use `GET /mailbox-send-policies/{scope}/{public_id}` through the Management API and keep its exact `ETag`. Set `scope` to `team` or `mailbox` and use the public ID of the team or inbox. Use an infrastructure key or an administrative connected app.
+    Use `GET /mailbox-send-policies/{scope}/{public_id}` through the Management API and keep its exact `ETag`. Set `scope` to `team` or `mailbox` and use the public ID of the team or inbox. Use an API key with **Team and inbox sending policies** under **Account**, or an administrative connected app.
 
     For legacy scopes, use `team.read` to read team policies and `team.update` to replace them. For inbox policies, use `mailbox.admin.read` to read and `mailbox.admin.manage` to replace.
   </Step>

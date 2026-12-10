@@ -108,12 +108,16 @@ The `param` at the top of the error matches the first issue's `field` for backwa
 ```bash
 # Fix: include a valid API key
 curl https://app.qubrics.com/api/v1/providers \
-  -H "Authorization: Bearer smx_root_your_key_here"
+  -H "Authorization: Bearer smx_int_your_key_here"
 ```
 
 ### insufficient_permissions
 
 **HTTP 403**: The API key is valid but lacks the required permission for this endpoint. Check the [permission table](/api/introduction#permissions) to see which permission each endpoint requires.
+
+### key_spend_limit_exceeded
+
+**HTTP 402**: The paid call would take the API key past its own spend limit. The response includes `limit_microdollars`, `spent_microdollars` and `resets_at`. Free calls keep working. Wait until `resets_at`, or raise or clear the key's [spend limit](/account/api-keys#spend-limit), then retry. This is separate from the wallet's `402` with code `insufficient_balance`, which means the team wallet is too low. See [Gateway API errors](/gateway-api/errors).
 
 ### invalid_parameter
 

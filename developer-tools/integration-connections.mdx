@@ -11,10 +11,10 @@ Use a connection endpoint to check a credential before running a workflow. The r
 | API | Connection test | Credential requirement |
 | --- | --- | --- |
 | Sending | `GET https://smtp.qubrics.com/api/v1/me` | A Sending credential or REST OAuth grant with `email.send`. |
-| Management | `GET https://app.qubrics.com/api/v1/me` | A root or integration API key, or REST OAuth grant with Management access; no additional read permission. |
+| Management | `GET https://app.qubrics.com/api/v1/me` | A team API key (`smx_int_`, or an older `smx_root_` key), or REST OAuth grant with Management access; no additional read permission. |
 | Mailbox | `GET https://app.qubrics.com/api/v1/mailbox/connection` | A mailbox or integration credential, or supported access token with Mailbox access; no additional read permission. |
 
-Use the same credential for the connection test and the workflow. A send-only key does not need a Management key to connect. Root API keys are rejected by the Mailbox connection endpoint; mailbox keys are rejected by the Management connection endpoint.
+Use the same credential for the connection test and the workflow. A key that only sends does not need a Management key to connect. Older `smx_root_` keys are rejected by the Mailbox connection endpoint; `smx_mbx_` keys are rejected by the Management connection endpoint.
 
 These checks do not send email, check credits or provider readiness, read mailbox storage, or require a mailbox selection. A successful connection test confirms authentication for that API. Each workflow action still enforces its permissions and service requirements.
 
@@ -43,7 +43,7 @@ For user-approved access, complete [OAuth authorisation](/developer-tools/oauth)
   </Step>
 </Steps>
 
-For example, with a Sending key stored in the `QUBRICS_API_KEY` environment variable:
+For example, with a key that can send stored in the `QUBRICS_API_KEY` environment variable:
 
 ```bash
 curl --fail-with-body https://smtp.qubrics.com/api/v1/me \
@@ -89,10 +89,10 @@ Keep connection validation separate from sending a test email. Use credentials s
 
 ## Manage native inboxes with an integration credential
 
-An integration credential has access to all current and future inboxes in its Qubrics team, subject to its permissions and sending restrictions. Use a dedicated team for an integration that should own only its native inboxes. Ordinary root keys, single-mailbox keys and connected-app grants keep their existing scopes.
+An integration credential is an API key created from the **Mailbox integration** starting point with no mailboxes selected. It has access to all current and future inboxes in its Qubrics team, subject to its permissions and sending restrictions. Use a dedicated team for an integration that should own only its native inboxes. Other keys and connected-app grants keep their existing access.
 
 <Info>
-  This procedure requires an explicitly issued **Mailbox Integration** credential. A successful connection test does not issue one or widen an existing credential's access.
+  This procedure requires a key with the **Mailbox provisioning** and **Mailbox management** permissions under **Account**, such as one created from the **Mailbox integration** starting point. A successful connection test does not issue one or widen an existing credential's access.
 </Info>
 
 <Steps>

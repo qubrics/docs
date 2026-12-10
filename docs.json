@@ -258,7 +258,7 @@
         "groups": [
           {
             "group": "Overview",
-            "pages": ["api/introduction", "api/errors", "GET /me", "GET /permissions"]
+            "pages": ["api/introduction", "api/errors", "GET /me"]
           },
           {
             "group": "Domains",
@@ -350,6 +350,17 @@
               "DELETE /webhooks/{public_id}",
               "POST /webhooks/{public_id}/rotate-secret",
               "POST /webhooks/{public_id}/test"
+            ]
+          },
+          {
+            "group": "API keys",
+            "pages": [
+              "GET /keys",
+              "POST /keys",
+              "GET /keys/{public_id}",
+              "PATCH /keys/{public_id}",
+              "DELETE /keys/{public_id}",
+              "GET /permissions"
             ]
           }
         ]

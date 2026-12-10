@@ -49,7 +49,7 @@ curl -X POST https://smtp.qubrics.com/api/v1/emails/send \
   }'
 ```
 
-API keys are scoped to a team. Create and manage keys under **Settings > API Keys** in the Qubrics app. Keys used for sending require the `email.send` permission. Send-only keys and mailbox keys use the `smx_mbx_` prefix; owner-approved agent tokens use `smx_agent_`; root keys use `smx_root_`.
+API keys belong to a team. Create and manage keys under **API Keys** in the Qubrics app; see [API keys](/account/api-keys). Keys used for sending need the **Send email** permission and must be limited to no mailbox or one mailbox. New keys use the `smx_int_` prefix, IMAP/SMTP password keys and older mailbox keys use `smx_mbx_`, and owner-approved agent tokens use `smx_agent_`. Older `smx_root_` keys cannot send.
 
 <Note>
   Durable agent read tokens use the `smx_agent_` prefix, but they do not include
@@ -72,7 +72,7 @@ Use `GET /me` to [test an integration connection](/developer-tools/integration-c
 | `PUT /api/v1/emails/attachment-uploads/{upload_id}` | Upload token        |
 | `GET /api/v1/openapi.json`                          | None (public)       |
 
-Account-management endpoints live in the Management API and use root API keys with `provider.*` permissions.
+Account-management endpoints live in the Management API and need an API key with the **Sending accounts** permission under **Account**.
 
 ## Response format
 
@@ -114,7 +114,7 @@ The Sending API uses the same envelope as the [Management API](/api/introduction
 
 ## Rate limits
 
-Each send-only key, mailbox key, or owner-approved agent token used on the Sending API is rate-limited to **1,800 requests per 60 seconds**. A batch send counts as **1 request**, regardless of how many messages it contains.
+Each API key or owner-approved agent token used on the Sending API is rate-limited to **1,800 requests per 60 seconds**. A batch send counts as **1 request**, regardless of how many messages it contains.
 
 Management API keys are limited separately to **600 requests per 60 seconds**. See the [Management API introduction](/api/introduction#rate-limits).
 

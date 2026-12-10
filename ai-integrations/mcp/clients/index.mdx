@@ -22,7 +22,7 @@ Use this page to connect Qubrics MCP to your AI client. Prefer hosted OAuth when
 
 <Warning>
   Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
 </Warning>
 
 <Info>
@@ -109,10 +109,10 @@ Use a mailbox key for Mailbox or Sending:
 export QUBRICS_MBX_KEY=smx_mbx_...
 ```
 
-Use a root key for Management:
+Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
 
 ```bash
-export QUBRICS_ROOT_KEY=smx_root_...
+export QUBRICS_ROOT_KEY=smx_int_...
 ```
 
 ## Private HTTP clients
@@ -154,7 +154,7 @@ Use `http://127.0.0.1:8765/mcp` as the client URL.
     Compare Doc Search MCP, hosted MCP, local stdio, and private HTTP.
   </Card>
   <Card title="API keys" icon="key" href="/account/api-keys">
-    Create mailbox and root keys for local MCP.
+    Create API keys for local MCP.
   </Card>
   <Card title="Agent skills" icon="sparkles" href="/ai-integrations/agent-skills">
     Teach AI coding agents the Qubrics workflows and efficient defaults.

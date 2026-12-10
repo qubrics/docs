@@ -26,7 +26,7 @@ Use this section to wire Qubrics into an agent you are building in code. Every f
 
 <Warning>
   Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
 </Warning>
 
 ## Choose a connection
@@ -78,11 +78,11 @@ Tool names are generated from the current public API surfaces, so open your fram
 | --- | --- | --- |
 | Mailbox | List, search, read, thread, label, and reply from granted mailboxes. | `smx_mbx_` or scoped `smx_agent_` |
 | Sending | Send single or batch email. | Send-capable `smx_mbx_`, or owner-approved Sending-resource `smx_agent_` |
-| Management | Provision mailboxes, domains, sending accounts, and webhooks. | `smx_root_` |
+| Management | Provision mailboxes, domains, sending accounts, and webhooks. | `smx_int_` or `smx_root_` |
 
 <Warning>
   Give an agent the narrowest surface that completes its task. A mailbox-scoped
-  key confines the agent to the mail you granted it. A `smx_root_` key does not.
+  key confines the agent to the mail you granted it. A key with team-wide access does not.
 </Warning>
 
 ## Sending stays gated

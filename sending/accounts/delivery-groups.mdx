@@ -6,13 +6,13 @@ keywords:
     "delivery groups",
     "routing",
     "providers",
-    "sending keys",
+    "API keys",
     "mailboxes",
     "send scope",
   ]
 ---
 
-Delivery groups let you route a sending key or mailbox through a named set of providers. Use them to separate traffic by product, region, customer, or risk profile.
+Delivery groups let you route an API key or mailbox through a named set of providers. Use them to separate traffic by product, region, customer, or risk profile.
 
 ## How routing works
 
@@ -76,9 +76,9 @@ Delivery logs expose the applied public IDs in nullable `delivery_group`. Absent
   `group_name` column. See [Sending accounts](/sending/accounts#import-accounts-from-a-file).
 </Tip>
 
-## Route a sending key
+## Route an API key
 
-Create or edit a sending key and choose **Delivery group(s)** under sending scope. Select one or more groups.
+Create or edit an API key that can send email. Under **Resources**, choose **Only selected**, then select one or more delivery groups.
 
 If none of the selected groups has an eligible provider, sends through that key fail until a provider is added or becomes eligible again.
 
@@ -88,7 +88,7 @@ Use a mailbox's send scope to bind it to a delivery group. Every API or SMTP sen
 
 ## Delete a group
 
-Deleting a group moves its providers to **No group**. Qubrics warns when API keys depend on the group so you can update their send scope first.
+Deleting a group moves its providers to **No group**. Qubrics warns when API keys depend on the group so you can update their resources first.
 
 ## Related guides
 
@@ -97,7 +97,7 @@ Deleting a group moves its providers to **No group**. Qubrics warns when API key
     Add providers and tune quotas, sender defaults, and weights.
   </Card>
   <Card title="API keys" icon="key" href="/account/api-keys">
-    Create sending keys and choose their send scope.
+    Create API keys and limit them to delivery groups.
   </Card>
   <Card title="Mailboxes" icon="inbox" href="/mailboxes">
     Scope mailbox sending to a selected provider group.

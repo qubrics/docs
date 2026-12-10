@@ -26,18 +26,18 @@ https://app.qubrics.com/api/v1
 
 ## Authentication
 
-Authenticate using a root API key or a [REST OAuth access token](/developer-tools/oauth) with Management access. Pass it as a Bearer token in the `Authorization` header.
+Authenticate using a team API key or a [REST OAuth access token](/developer-tools/oauth) with Management access. Pass it as a Bearer token in the `Authorization` header.
 
 ```bash
 curl https://app.qubrics.com/api/v1/providers \
-  -H "Authorization: Bearer smx_root_your_key_here"
+  -H "Authorization: Bearer smx_int_your_key_here"
 ```
 
-API keys are scoped to a team and carry permissions. Create and manage them under **Settings > API Keys** in the Qubrics app. Active credentials across manual API keys and connected apps count towards your team's credential limit. Manual keys include root keys, send-only keys, and mailbox-scoped keys. When you need more, remove a credential or request an increase. See [Team limits](/account/team-limits).
+API keys belong to a team and carry permissions. Create and manage them under **API Keys** in the Qubrics app, or with the **API keys** endpoints. Each key's permissions, resources, spend limit and expiry decide what it can do; see [API keys](/account/api-keys). Active credentials across manual API keys and connected apps count towards your team's credential limit. When you need more, remove a credential or request an increase. See [Team limits](/account/team-limits).
 
 ### Permissions
 
-Resource endpoints require their listed permissions. `GET /me` validates a root API key or Management OAuth grant without an additional read permission; see [Test an integration connection](/developer-tools/integration-connections). Keys with wildcard permissions (e.g. `domain.*`) satisfy any permission in that namespace, and the built-in `root:full` role includes every wildcard.
+Resource endpoints require their listed permissions. `GET /me` validates a team API key or Management OAuth grant without an additional read permission; see [Test an integration connection](/developer-tools/integration-connections). A whole-category scope such as `account.read` or `account.write` covers every permission in that category, and `*` covers everything. `GET /permissions` lists each category, permission and endpoint. Keys with wildcard permissions from earlier keys (e.g. `domain.*`) still satisfy any permission in that namespace.
 
 | Endpoint group   | Required permission(s)                                                                                                                                                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -50,10 +50,9 @@ Resource endpoints require their listed permissions. `GET /me` validates a root 
 | Webhooks         | `webhook.read` for reads; `webhook.create`, `webhook.update`, `webhook.delete` for the matching mutations; `webhook.manage` for rotate-secret and test.                                                                                          |
 
 <Tip>
-  Use the `root:readonly` role for monitoring integrations. It covers every
-  `*.read` permission. `root:webhook_admin` is a narrower preset for keys that
-  should only manage webhook subscriptions. `root:provider_admin` is a narrower
-  preset for keys that manage sending accounts, routing, domains, and logs.
+  For monitoring integrations, create a key from the **Read only** starting
+  point. For a key that only manages webhook subscriptions, grant
+  `webhook.write` and nothing else.
 </Tip>
 
 ## Response format
@@ -117,6 +116,7 @@ The `retryable` flag distinguishes transient failures (back off and retry) from 
 | 400         | `invalid_parameter`        | false               | Bad query parameter format or syntactic body validation failure.     |
 | 400         | `missing_parameter`        | false               | Required parameter missing.                                          |
 | 401         | `authentication_required`  | false               | No or invalid API key.                                               |
+| 402         | `key_spend_limit_exceeded` | false               | Paid call would pass the key's spend limit.                          |
 | 403         | `insufficient_permissions` | false               | Key lacks required permission.                                       |
 | 404         | `not_found`                | false               | Resource does not exist or belongs to a different team.              |
 | 409         | `conflict`                 | false               | Resource state forbids the operation (e.g. `If-Match` mismatch).     |

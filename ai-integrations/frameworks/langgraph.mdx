@@ -18,7 +18,7 @@ Use this page to load Qubrics tools into a <a href="https://langchain-ai.github.
 
 <Warning>
   Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
 </Warning>
 
 ## Requirements
@@ -167,7 +167,7 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
   <Accordion title="The subprocess exits immediately">
     Check the key prefix. Mailbox accepts `smx_mbx_` or a scoped `smx_agent_`,
     Sending accepts a send-capable `smx_mbx_` or an owner-approved
-    Sending-resource `smx_agent_`, and Management requires `smx_root_`.
+    Sending-resource `smx_agent_`, and Management requires `smx_int_` or `smx_root_`.
   </Accordion>
 
   <Accordion title="Tool errors stop the graph">
