@@ -1726,6 +1726,26 @@
               ],
               "name": "Insufficient permissions",
               "status": "Forbidden"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 503,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Email metrics temporarily unavailable",
+              "status": "Service Unavailable"
             }
           ]
         }
