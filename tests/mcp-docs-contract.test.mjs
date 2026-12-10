@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { changedRenderedFields, checkContract, renderSnippet } from "../scripts/check-mcp-docs-contract.mjs";
+import { changedRenderedFields, checkContract, checkHostedTools, renderSnippet } from "../scripts/check-mcp-docs-contract.mjs";
 
 const candidate = process.env.SENDMUX_SDK_CHECKOUT;
 if (!candidate) throw new Error("SENDMUX_SDK_CHECKOUT must name the pinned SDK checkout used by fixture tests");
@@ -46,6 +46,7 @@ function docsFixture(t, label, pin, snippet, publications = published) {
   writeJson(join(root, "scripts/mcp-docs-sdk.json"), { commit: pin }); writeFileSync(join(root, "snippets/mcp-release-facts.mdx"), snippet);
   writeJson(join(root, "scripts/mcp-docs-publications.json"), publications);
   writeFileSync(join(root, "scripts/mcp-docs-registry.json"), registrySnapshot);
+  mkdirSync(join(root, "ai-integrations/mcp"), { recursive: true }); cpSync(resolve("ai-integrations/mcp/index.mdx"), join(root, "ai-integrations/mcp/index.mdx"));
   return root;
 }
 
@@ -60,6 +61,14 @@ function publicationsFor(root) {
 
 const runCliArgs = (cwd, args, env = {}) => spawnSync(process.execPath, [checker, ...args], { cwd, encoding: "utf8", env: { ...process.env, ...env } });
 const runCli = (cwd, sdkDir, mode) => runCliArgs(cwd, [mode, "--sdk", sdkDir]);
+
+test("hosted MCP page documents exactly the search and execute tools", () => {
+  const page = readFileSync(resolve("ai-integrations/mcp/index.mdx"), "utf8");
+  checkHostedTools(page);
+  const extra = page.replace("| `execute` |", "| `mailbox_list_messages` | Lists messages. |\n| `execute` |");
+  assert.throws(() => checkHostedTools(extra), /exactly search and execute/);
+  assert.throws(() => checkHostedTools(page.replace("## Hosted tools", "## Tools")), /exactly search and execute/);
+});
 
 test("released Python facts stay independent of Registry bindings and hosted visibility", async (t) => {
   const sdk = fixture(t, "publications");

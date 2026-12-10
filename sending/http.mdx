@@ -28,7 +28,7 @@ Use the HTTP Sending API for new integrations, batch sending, and retry-safe req
 ## Send one email
 
 ```bash
-curl -X POST https://smtp.qubrics.com/api/v1/emails/send \
+curl -X POST https://api.qubrics.com/v1/emails/send \
   -H "Authorization: Bearer smx_mbx_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{
@@ -47,7 +47,7 @@ A successful request returns `200 OK` with a queued `message_id`.
 Send up to 100 messages in one request. The response reports each message by its input index.
 
 ```bash
-curl -X POST https://smtp.qubrics.com/api/v1/emails/send/batch \
+curl -X POST https://api.qubrics.com/v1/emails/send/batch \
   -H "Authorization: Bearer smx_mbx_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{

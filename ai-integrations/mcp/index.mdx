@@ -21,11 +21,12 @@ Qubrics has two MCP connections. Use Doc Search MCP when you want an AI tool to 
 | Connection | Use it for | Server |
 | --- | --- | --- |
 | Doc Search MCP | Search Qubrics guides and API references. | `https://qubrics.com/docs/mcp` |
-| MCP | Use Management, Mailbox, and Sending tools. | `https://mcp.qubrics.com/mcp` or the local `qubrics-mcp` Python package |
+| MCP | Find and run Management, Mailbox, and Sending operations. | `https://mcp.qubrics.com/mcp` or the local `qubrics-mcp` Python package |
 
 <Info>
-  MCP exposes a curated agent toolset, not every API endpoint. Use the
-  SDKs, CLI, or API reference when you need full endpoint coverage.
+  Hosted MCP offers two tools, `search` and `execute`. The local package
+  exposes a curated toolset, not every API endpoint. Use the SDKs, CLI, or API
+  reference when you need an operation that MCP does not offer.
 </Info>
 
 ## Doc Search MCP
@@ -88,7 +89,7 @@ MCP exposes the product surfaces you grant.
 | Management | Manage team resources such as domains, mailboxes, sending accounts, logs, metrics, billing, and webhooks. | Hosted grant with Management access, or an `smx_int_` or `smx_root_` key locally |
 | Sending | Send single or batch emails. | Hosted grant with Sending access, an `smx_mbx_` key, or an owner-approved Sending-resource `smx_agent_` token locally |
 
-Hosted MCP is the default when your client supports remote MCP with browser OAuth. It keeps Qubrics in the authorisation flow, avoids distributing manual API keys to agents, and shows only the tools allowed by the grant.
+Hosted MCP is the default when your client supports remote MCP with browser OAuth. It keeps Qubrics in the authorisation flow, avoids distributing manual API keys to agents, and runs only the operations allowed by the grant.
 
 <McpReleaseFacts />
 
@@ -110,10 +111,47 @@ Use the Postman collection when you want to test MCP requests from Postman:
 
 When you connect, Qubrics asks you to choose a team, product surfaces, and mailbox access where relevant. Access tokens are short-lived. Refresh tokens rotate on use and can last up to 30 days unless the connection is disconnected or expires.
 
+## Hosted tools
+
+Hosted MCP offers two tools to every connection. Use `search` to find the operation for a task, then `execute` to run it with its ID. They work like the Gateway [search and execute](/developer-tools/gateway#find-and-call-an-endpoint) endpoints.
+
+| Tool | What it does |
+| --- | --- |
+| `search` | Finds Qubrics operations for a task. Returns the best matches you are allowed to use: ID, description, price, required parameters, and whether each reads or writes. |
+| `execute` | Runs one operation found with `search`. Permissions, limits, prices, and errors are the same as calling the operation directly. A paid operation is charged to your team's balance. |
+
+<AccordionGroup>
+  <Accordion title="search inputs">
+    | Input | Required | Description |
+    | --- | --- | --- |
+    | `query` | Yes | What you want to do, in plain words, for example `check an email address`. |
+    | `category` | No | Limit results to one category: `account`, `email`, `enrichment`, or `mailbox`. |
+    | `detail` | No | Set to `true` to return each operation's full input schema. |
+  </Accordion>
+
+  <Accordion title="execute inputs">
+    | Input | Required | Description |
+    | --- | --- | --- |
+    | `endpoint_id` | Yes | The operation ID returned by `search`, for example `mailboxListMessages`, `sendingSendEmail`, or `managementCreateDomain`. |
+    | `params` | Yes | The operation's input, shaped as its schema from `search` with `detail` set. |
+
+    An input schema groups values by where the operation reads them: `path`, `query`, `body`, and `headers`.
+
+    ```json
+    {
+      "endpoint_id": "mailboxListMessages",
+      "params": {
+        "query": { "q": "invoice", "limit": 10 }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
 <Note>
-  If you grant more than one mailbox, start mailbox workflows with
-  `qubrics_mailbox_list_granted_mailboxes` and pass the returned `mailbox_id` to tools
-  that act on one mailbox.
+  If you grant more than one mailbox, start mailbox workflows by running
+  `mailboxListGrantedMailboxes` with `execute`. Pass the selected mailbox's `id`
+  as `mailbox_id` to operations that act on one mailbox.
 </Note>
 
 ## Connection modes
@@ -249,23 +287,23 @@ Each Qubrics header has a retained header with the same value. Requests accept e
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
 
-MCP tools add `qubrics_` before their existing names, so `qubrics_mailbox_list_granted_mailboxes` and `mailbox_list_granted_mailboxes` call the same handler and return the same result, as do the corresponding `management_*` and `sending_*` tool names.
+Local package tools carry a `qubrics_` prefix. The unprefixed names still work: `qubrics_mailbox_list_granted_mailboxes` and `mailbox_list_granted_mailboxes` return the same result. The same applies to `management_*` and `sending_*` tools. Hosted MCP has no per-operation tools. Use `search` and `execute` instead.
 
 New mail webhook event data includes both `qubrics_message_id` and `sendmux_message_id` with the same value, which can be null. Older retained payloads and deliveries queued before this release can contain only `sendmux_message_id`. All compatibility names remain supported indefinitely.
 
 ## Tool discovery
 
 <Accordion title="How tool discovery works">
-  Tool names are generated from the current public API surfaces. Open your MCP client's tool picker after authorisation to see the tools available to that connection.
+  Hosted connections always show `search` and `execute`. `search` returns only the operations allowed by the selected product surfaces, permissions, and mailbox grant.
 
-  Hosted connections show only the tools allowed by the selected product surfaces, permissions, and mailbox grant. Local servers show the tools for the surfaces and keys you provide at startup.
+  Local package tool names are generated from the current public API surfaces. Local servers show the tools for the surfaces and keys you provide at startup.
 </Accordion>
 
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="No tools appear">
-    Confirm the selected product surfaces and granted permissions. Hosted connections show only tools allowed by the grant.
+  <Accordion title="Search returns no operations">
+    Confirm the selected product surfaces and granted permissions. `search` returns only operations allowed by the grant.
   </Accordion>
 
   <Accordion title="Local server fails before starting">
@@ -281,7 +319,7 @@ New mail webhook event data includes both `qubrics_message_id` and `sendmux_mess
   </Accordion>
 
   <Accordion title="Too many tools in one client">
-    Connect only the surfaces you need, or disable unused tools in the client.
+    Use hosted MCP. It offers only `search` and `execute`. For the local package, connect only the surfaces you need, or disable unused tools in the client.
   </Accordion>
 </AccordionGroup>
 

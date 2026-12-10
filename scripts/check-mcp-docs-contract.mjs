@@ -190,6 +190,14 @@ export async function checkContract({ sdkDir, pin, publications = JSON.parse(rea
   return { contract, projection: { identity: pkg.identity, version: pkg.version, pointerIdentity: python.pointerIdentity, pointerVersion: python.pointerVersion, npmIdentity: npmPackage.name, npmVersion: npmPackage.version, registryIdentity: registry.identity, registryVersion: registry.version, registryPythonIdentity: registry.pythonIdentity, registryPythonVersion: registry.pythonVersion, registryNpmIdentity: registry.npmIdentity, registryNpmVersion: registry.npmVersion, protocols, runtimeProtocols, toolCount: tools.count, resource: discovery.resource, resourceMetadataUrl: discovery.resourceMetadataUrl, authorizationServers: discovery.authorizationServers, initializeStatus: discovery.unauthenticatedInitializeStatus, metadataStatus: discovery.resourceMetadataStatus } };
 }
 
+export const hostedTools = ["search", "execute"];
+
+export function checkHostedTools(page) {
+  const section = page.split(/^## Hosted tools\r?$/m)[1]?.split(/^## /m)[0] ?? "";
+  const documented = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+  assert.deepEqual(documented, hostedTools, "Hosted tools table must list exactly search and execute");
+}
+
 async function main() {
   const { mode, sdkDir: sdkArgument } = parseCliArgs(process.argv.slice(2));
   const config = JSON.parse(readFileSync(resolve("scripts/mcp-docs-sdk.json"), "utf8"));
@@ -198,6 +206,7 @@ async function main() {
   if (!sdkDir) throw new Error(`Missing SDK checkout for ${pin}; set SENDMUX_SDK_CHECKOUT or pass --sdk PATH`);
   const snippet = resolve("snippets/mcp-release-facts.mdx");
   const result = await checkContract({ sdkDir: resolve(sdkDir), pin });
+  checkHostedTools(readFileSync(resolve("ai-integrations/mcp/index.mdx"), "utf8"));
   const rendered = renderSnippet(result.projection);
   if (mode === "write") return writeFileSync(snippet, rendered);
   const actual = readFileSync(snippet, "utf8");

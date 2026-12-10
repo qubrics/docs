@@ -53,7 +53,7 @@ This guide gets a new team to its first tracked email. Use the shared domain for
     Use the mailbox password as the bearer token for the Sending API.
 
     ```bash
-    curl -X POST https://smtp.qubrics.com/api/v1/emails/send \
+    curl -X POST https://api.qubrics.com/v1/emails/send \
       -H "Authorization: Bearer smx_mbx_your_key_here" \
       -H "Content-Type: application/json" \
       -d '{

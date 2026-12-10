@@ -21,15 +21,17 @@ Billing balance shows what you can spend now.
 All API requests should be made to:
 
 ```
-https://app.qubrics.com/api/v1
+https://api.qubrics.com/v1
 ```
+
+The earlier `https://app.qubrics.com/api/v1` base URL still works with the same paths.
 
 ## Authentication
 
 Authenticate using a team API key or a [REST OAuth access token](/developer-tools/oauth) with Management access. Pass it as a Bearer token in the `Authorization` header.
 
 ```bash
-curl https://app.qubrics.com/api/v1/providers \
+curl https://api.qubrics.com/v1/providers \
   -H "Authorization: Bearer smx_int_your_key_here"
 ```
 
