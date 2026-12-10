@@ -4,86 +4,28 @@ description: "Configure Qubrics MCP in VS Code."
 keywords: ["VS Code","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## Hosted OAuth
 
-<McpUpgradeSafety />
+Use the hosted endpoint:
 
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
+```text
+https://mcp.qubrics.com/mcp
 ```
 
-Use a mailbox key for Mailbox or Sending:
+<Steps>
+  <Step title="Add the server">
+    Open the Command Palette and run **MCP: Add Server**. Choose **HTTP (HTTP or Server-Sent Events)** and enter `https://mcp.qubrics.com/mcp`.
+  </Step>
+  <Step title="Name the server">
+    Enter a server ID such as `qubrics`, then choose where VS Code stores the configuration.
+  </Step>
+  <Step title="Authorise the connection">
+    Review the trust and authentication prompts, then complete the Qubrics authorisation flow.
+  </Step>
+</Steps>
 
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
+See the VS Code <a href="https://code.visualstudio.com/docs/copilot/customization/mcp-servers" rel="nofollow noopener noreferrer" target="_blank">MCP server guide</a> for configuration destinations.
 
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Use an input variable so the key is not stored directly in `.vscode/mcp.json`.
-
-```json
-{
-  "servers": {
-    "qubrics-mailbox": {
-      "type": "stdio",
-      "command": "qubrics-mcp-mailbox",
-      "env": {
-        "QUBRICS_API_KEY": "${input:qubrics-mailbox-key}"
-      }
-    }
-  },
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "qubrics-mailbox-key",
-      "description": "Qubrics mailbox API key",
-      "password": true
-    }
-  ]
-}
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```json
-{
-  "servers": {
-    "qubrics-local": {
-      "type": "http",
-      "url": "http://127.0.0.1:8765/mcp",
-      "headers": {
-        "Authorization": "Bearer ${input:qubrics-mcp-token}"
-      }
-    }
-  },
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "qubrics-mcp-token",
-      "description": "Qubrics local MCP bearer token",
-      "password": true
-    }
-  ]
-}
-```
+After you authorise the connection, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

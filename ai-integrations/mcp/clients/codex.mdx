@@ -4,8 +4,6 @@ description: "Configure Qubrics MCP in Codex."
 keywords: ["Codex","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
 ## Hosted OAuth
@@ -29,58 +27,4 @@ Then authenticate:
 codex mcp login qubrics
 ```
 
-## Local stdio
-
-<McpUpgradeSafety />
-
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-```
-
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Run Codex with `QUBRICS_API_KEY` already set, then use `env_vars` so the value stays outside the config file.
-
-```toml
-[mcp_servers.qubrics_mailbox]
-command = "qubrics-mcp-mailbox"
-env_vars = ["QUBRICS_API_KEY"]
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-export QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token
-
-QUBRICS_API_KEY=smx_mbx_... \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```toml
-[mcp_servers.qubrics_local]
-url = "http://127.0.0.1:8765/mcp"
-bearer_token_env_var = "QUBRICS_MCP_HTTP_BEARER_TOKEN"
-```
-
-Keep the server running. In the shell where you start Codex, export the same bearer token:
-
-```bash
-export QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token
-codex
-```
+After you authorise the connection, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

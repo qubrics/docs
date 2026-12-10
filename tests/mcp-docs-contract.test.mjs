@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { changedRenderedFields, checkContract, checkHostedTools, renderSnippet } from "../scripts/check-mcp-docs-contract.mjs";
+import { changedRenderedFields, checkContract, checkHostedTools, checkNoOldToolNames, renderSnippet } from "../scripts/check-mcp-docs-contract.mjs";
 
 const candidate = process.env.SENDMUX_SDK_CHECKOUT;
 if (!candidate) throw new Error("SENDMUX_SDK_CHECKOUT must name the pinned SDK checkout used by fixture tests");
@@ -70,6 +70,19 @@ test("hosted MCP page documents exactly the search and execute tools", () => {
   assert.throws(() => checkHostedTools(page.replace("## Hosted tools", "## Tools")), /exactly search and execute/);
 });
 
+test("published docs name no retired MCP tools", (t) => {
+  checkNoOldToolNames(resolve("."));
+  const root = mkdtempSync(join(tmpdir(), "mcp-docs-old-tools-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "guides")); mkdirSync(join(root, "automation"));
+  writeFileSync(join(root, "changelog.mdx"), "Removed `qubrics_mailbox_list_messages`.\n");
+  writeFileSync(join(root, "automation/ledger.mdx"), "`mailbox_get_message`\n");
+  writeFileSync(join(root, "guides/page.mdx"), "Set `management_base_url`.\n");
+  checkNoOldToolNames(root);
+  writeFileSync(join(root, "guides/page.mdx"), "Set `management_base_url`.\nCall `sending_send_email`.\n");
+  assert.throws(() => checkNoOldToolNames(root), /retired MCP tools: guides\/page\.mdx:2/);
+});
+
 test("released Python facts stay independent of Registry bindings and hosted visibility", async (t) => {
   const sdk = fixture(t, "publications");
   const result = await checkContract({ sdkDir: sdk.root, pin: sdk.pin, publications: published });
@@ -80,7 +93,6 @@ test("released Python facts stay independent of Registry bindings and hosted vis
   assert.equal(result.projection.registryPythonVersion, "3.0.1");
   assert.equal(result.projection.registryNpmVersion, "1.0.2");
   assert.equal(result.projection.resource, "https://mcp.qubrics.com/mcp");
-  assert.equal(result.projection.toolCount, 130);
   const snippet = renderSnippet(result.projection);
   assert.match(snippet, /Local Python package/);
   assert.doesNotMatch(snippet, /Hosted tool count|Hosted transport|Certified protocol versions/);
@@ -206,14 +218,13 @@ test("private and unrelated committed changes do not affect projection", async (
   const pin = commit(sdk.root, "private markers"); assert.equal(renderSnippet((await checkContract({ sdkDir: sdk.root, pin })).projection), baseline);
 });
 
-test("field-specific drift reports version, protocol sets, and count independently", async (t) => {
-  for (const field of ["package.version", "protocols", "runtime_protocols", "tools.count"]) {
+test("field-specific drift reports version and protocol sets independently", async (t) => {
+  for (const field of ["package.version", "protocols", "runtime_protocols"]) {
     const sdk = fixture(t, field.replaceAll(".", "-")); const before = await checkContract({ sdkDir: sdk.root, pin: sdk.pin }); const oldSnippet = renderSnippet(before.projection); let contract = readJson(join(sdk.root, owned[3]));
     if (field === "package.version") contract = coherentVersionChange(sdk.root);
     const next = new Date(`${contract.runtime_protocols.at(-1)}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1); const date = next.toISOString().slice(0, 10);
     if (field === "protocols") { contract.protocols.push(date); contract.runtime_protocols.push(date); }
     if (field === "runtime_protocols") contract.runtime_protocols.push(date);
-    if (field === "tools.count") { contract.tools.by_surface.mailbox.push({ ...structuredClone(contract.tools.by_surface.mailbox[0]), name: "fixture_future_tool" }); contract.tools.count += 1; }
     writeJson(join(sdk.root, owned[3]), contract); const pin = commit(sdk.root, field); const facts = publicationsFor(sdk.root); const current = renderSnippet((await checkContract({ sdkDir: sdk.root, pin, publications: facts })).projection); const expected = field === "protocols" ? ["protocols", "runtime_protocols"] : [field]; assert.deepEqual(changedRenderedFields(oldSnippet, current), expected);
     const docs = docsFixture(t, `drift-${field.replaceAll(".", "-")}`, pin, oldSnippet, facts); const run = runCli(docs, sdk.root, "--check"); assert.notEqual(run.status, 0); assert.match(run.stderr, new RegExp(`changed fields: ${expected.join(", ")}$`, "m"));
   }
@@ -237,21 +248,8 @@ test("accepts ordinary, future, prerelease, and build SemVer forms", async (t) =
   }
 });
 
-test("rejects drift in documented upload limits and Mailbox modes", async (t) => {
-  for (const [label, mutate, error] of [
-    ["inline-cap", (uploads) => { uploads.inline_decoded_max_bytes = 65536; }, /inline_decoded_max_bytes.*32768/],
-    ["mailbox-cap", (uploads) => { uploads.mailbox.presigned_max_bytes = 8000000; uploads.mailbox.request_schema_max_bytes = 8000000; }, /mailbox upload limits.*7500000/],
-    ["mailbox-modes", (uploads) => { uploads.mailbox.modes = ["presign_upload_url"]; }, /mailbox modes.*content_base64.*presign_upload_url/],
-  ]) {
-    await t.test(label, async (t) => {
-      const sdk = fixture(t, `uploads-${label}`); const path = join(sdk.root, owned[3]); const contract = readJson(path); mutate(contract.uploads); writeJson(path, contract); const pin = commit(sdk.root, label);
-      await assert.rejects(checkContract({ sdkDir: sdk.root, pin }), error);
-    });
-  }
-});
-
-test("validates protocol dates, subsets, and tool count", async (t) => {
-  for (const [label, mutate, error] of [["empty", (c) => { c.protocols = []; }, /non-empty/], ["duplicate", (c) => { c.runtime_protocols.push(c.runtime_protocols[0]); }, /unique/], ["invalid-date", (c) => { c.protocols[0] = "2027-02-30"; }, /real ISO dates/], ["subset", (c) => { c.protocols = ["2099-01-01"]; }, /accepted at runtime/], ["count", (c) => { c.tools.count += 1; }, /must equal/]]) {
+test("validates protocol dates and subsets", async (t) => {
+  for (const [label, mutate, error] of [["empty", (c) => { c.protocols = []; }, /non-empty/], ["duplicate", (c) => { c.runtime_protocols.push(c.runtime_protocols[0]); }, /unique/], ["invalid-date", (c) => { c.protocols[0] = "2027-02-30"; }, /real ISO dates/], ["subset", (c) => { c.protocols = ["2099-01-01"]; }, /accepted at runtime/]]) {
     const sdk = fixture(t, label); const path = join(sdk.root, owned[3]); const contract = readJson(path); mutate(contract); writeJson(path, contract); const pin = commit(sdk.root, label); await assert.rejects(checkContract({ sdkDir: sdk.root, pin }), error);
   }
 });

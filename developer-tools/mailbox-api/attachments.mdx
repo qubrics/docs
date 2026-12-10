@@ -63,9 +63,8 @@ upload endpoint avoids large JSON request bodies.
 Message metadata can include a short-lived `download_url` for clients that need
 a no-header download link. Fetch it promptly without an `Authorization` header.
 If it expires, re-read message or attachment metadata to receive a fresh URL.
-Hosted MCP clients can request text from text-like inbound attachments with
-`mailboxRequestAttachmentText`. Local package clients should prefer
-`qubrics_mailbox_read_attachment` and use the returned link only for binary or
+MCP clients can request text from text-like inbound attachments with
+`mailboxRequestAttachmentText` and use the download link only for binary or
 oversized files.
 
 Attachment downloads support byte ranges:

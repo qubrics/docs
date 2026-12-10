@@ -5,8 +5,7 @@ description: "Configure Qubrics MCP in documented AI clients."
 keywords:
   [
     "MCP clients",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "search and execute",
     "Claude Code",
     "Cursor",
     "Codex",
@@ -16,13 +15,11 @@ keywords:
   ]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-Use this page to connect Qubrics MCP to your AI client. Prefer hosted OAuth when your client supports it. Use local stdio or private HTTP when the client cannot complete hosted OAuth.
+Use this page to connect your AI client to Qubrics MCP at `https://mcp.qubrics.com/mcp`. Prefer hosted OAuth when your client supports it. Send a team API key in the `Authorization` header when the client cannot complete OAuth.
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 <Info>
@@ -32,15 +29,12 @@ Use this page to connect Qubrics MCP to your AI client. Prefer hosted OAuth when
 
 ## Choose a setup
 
-<CardGroup cols={3}>
+<CardGroup cols={2}>
   <Card title="Hosted OAuth" icon="shield-check" href="#hosted-oauth-clients">
-    Use this for Atlassian, Claude, Cursor, Codex, Gemini CLI, Qwen Code, Kiro, OpenCode, Zed, Visual Studio, Hoot, and ChatGPT.
+    Use this when your client can open a browser-based MCP OAuth flow.
   </Card>
-  <Card title="Local stdio" icon="terminal" href="#local-stdio-clients">
-    Use this when your client can launch `qubrics-mcp` on your machine.
-  </Card>
-  <Card title="Private HTTP" icon="network-wired" iconType="solid" href="#private-http-clients">
-    Use this when your client needs a URL or runs outside your laptop.
+  <Card title="API key header" icon="key" href="#api-key-clients">
+    Use this when your client sends custom headers but cannot complete OAuth.
   </Card>
 </CardGroup>
 
@@ -51,32 +45,33 @@ Use this page to connect Qubrics MCP to your AI client. Prefer hosted OAuth when
   | --- | --- | --- |
   | Atlassian | Hosted OAuth | Custom external MCP server; documented, manual acceptance pending |
   | Claude and Claude Desktop | Hosted OAuth | Custom connector; documented |
-  | Claude Code | Hosted OAuth | Remote HTTP, local stdio, private HTTP; documented |
-  | Cursor | Hosted OAuth | Remote HTTP, local stdio, private HTTP; documented |
-  | Codex | Hosted OAuth | Remote HTTP, local stdio, private HTTP; documented |
+  | Claude Code | Hosted OAuth | Remote HTTP; documented |
+  | Cursor | Hosted OAuth | Remote HTTP; documented |
+  | Codex | Hosted OAuth | Remote HTTP; documented |
   | ChatGPT | Hosted OAuth app | Remote HTTPS MCP app |
   | Hoot | Hosted OAuth | Remote HTTP |
-  | Gemini CLI | Hosted OAuth | Remote HTTP, local stdio, private HTTP |
-  | Qwen Code | Hosted OAuth | Remote HTTP, local stdio, private HTTP |
-  | Kiro | Hosted OAuth | Remote HTTP, local stdio, private HTTP |
-  | OpenCode | Hosted OAuth | Remote MCP, local MCP |
-  | Zed | Hosted OAuth | Remote OAuth, local command, private HTTP |
-  | Visual Studio | Hosted OAuth | Remote HTTP, local stdio |
-  | VS Code | Local stdio or private HTTP | Local stdio, private HTTP |
-  | Windsurf and Cascade | Local stdio or private HTTP | Local stdio, private HTTP |
-  | Cline | Local stdio or private HTTP | Local stdio, private HTTP |
-  | Roo Code | Local stdio or private HTTP | Local stdio, private HTTP |
-  | Warp local app | Local stdio or private HTTP | Local command, URL server |
-  | JetBrains AI Assistant | Local stdio or private HTTP | Local stdio, private HTTP |
-  | Continue | Local stdio or private HTTP | Local stdio, private HTTP |
-  | LM Studio | Private HTTP | Remote MCP using Cursor-style JSON |
-  | GitHub Copilot CLI | Local stdio or private HTTP | Local, HTTP |
-  | GitHub Copilot coding agent | Private HTTP | Repository MCP config with secrets |
+  | Gemini CLI | Hosted OAuth | Remote HTTP |
+  | Qwen Code | Hosted OAuth | Remote HTTP |
+  | Kiro | Hosted OAuth | Remote HTTP |
+  | OpenCode | Hosted OAuth | Remote MCP |
+  | Zed | Hosted OAuth | Remote OAuth |
+  | Visual Studio | Hosted OAuth | Remote HTTP |
+  | VS Code | Hosted OAuth | Remote HTTP |
+  | Windsurf and Cascade | Hosted OAuth | Remote Streamable HTTP |
+  | Cline | Hosted OAuth or API key header | Remote Streamable HTTP |
+  | Roo Code | API key header | Remote Streamable HTTP |
+  | Warp local app | Hosted OAuth | URL server |
+  | JetBrains AI Assistant | Not available | No documented remote authentication |
+  | Continue | API key header | Remote Streamable HTTP |
+  | LM Studio | API key header | Remote MCP using Cursor-style JSON |
+  | GitHub Copilot CLI | API key header | Remote HTTP |
+  | GitHub Copilot coding agent | API key header | Repository MCP config with secrets |
 </Accordion>
 
 <Info>
-  A client can still use Qubrics when hosted OAuth is not listed. Use local
-  stdio if the client can launch commands, or private HTTP if it needs a URL.
+  A client can still use Qubrics when hosted OAuth is not listed. If it
+  connects to a remote MCP URL with custom headers, use an
+  [API key header](#api-key-clients).
 </Info>
 
 <a id="hosted-oauth-clients" />
@@ -93,39 +88,17 @@ https://mcp.qubrics.com/mcp
   Add Qubrics as a custom external MCP server in Atlassian administration.
 </Card>
 
-## Local stdio clients
+<a id="api-key-clients" />
 
-<McpUpgradeSafety />
+## API key clients
 
-Install the local package once:
+Use the same endpoint and send a team API key as a bearer token:
 
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
+```text
+Authorization: Bearer smx_int_...
 ```
 
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-## Private HTTP clients
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
+New keys start with `smx_int_`. Older `smx_root_` keys also work. Mailbox-only `smx_mbx_` keys cannot use `search` or `execute`. The key's permissions and selected mailboxes decide which operations `search` returns and `execute` runs. Create a key with only the access the agent needs. See [API keys](/account/api-keys).
 
 ## Verify the connection
 
@@ -135,15 +108,15 @@ Use `http://127.0.0.1:8765/mcp` as the client URL.
   </Step>
 
   <Step title="Check the tools">
-    Open the client's MCP server list or tool picker and confirm Qubrics tools appear. Hosted connections show `search` and `execute`.
+    Open the client's MCP server list or tool picker and confirm `search` and `execute` appear.
   </Step>
 
   <Step title="Select a mailbox when needed">
-    For a hosted multi-mailbox grant, run `mailboxListGrantedMailboxes` with `execute` before mailbox-specific work.
+    When the grant or key covers more than one mailbox, run `mailboxListGrantedMailboxes` with `execute` before mailbox-specific work.
   </Step>
 
-  <Step title="Check private HTTP auth">
-    For private HTTP, confirm the client sends `Authorization: Bearer local-mcp-token`.
+  <Step title="Check API key auth">
+    For an API key client, confirm the client sends `Authorization: Bearer` with your team key.
   </Step>
 </Steps>
 
@@ -151,10 +124,10 @@ Use `http://127.0.0.1:8765/mcp` as the client URL.
 
 <CardGroup cols={2}>
   <Card title="MCP overview" icon="plug" href="/ai-integrations/mcp">
-    Compare Doc Search MCP, hosted MCP, local stdio, and private HTTP.
+    Compare Doc Search MCP and Qubrics MCP, and see the `search` and `execute` inputs.
   </Card>
   <Card title="API keys" icon="key" href="/account/api-keys">
-    Create API keys for local MCP.
+    Create scoped team keys for clients that cannot use OAuth.
   </Card>
   <Card title="Agent skills" icon="sparkles" href="/ai-integrations/agent-skills">
     Teach AI coding agents the Qubrics workflows and efficient defaults.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -48,8 +48,6 @@ export function renderSnippet(p) {
 
     Compatibility PyPI package: \`${p.pointerIdentity}\` \`${p.pointerVersion}\`
 
-    Declared local tool count: ${p.toolCount}
-
     Local protocol declarations: ${p.protocols.map((v) => `\`${v}\``).join(", ")}
 
     Local runtime protocol declarations: ${p.runtimeProtocols.map((v) => `\`${v}\``).join(", ")}
@@ -87,7 +85,7 @@ export function renderSnippet(p) {
 `;
 }
 
-const renderedFields = [["package.identity", "Local Python package:"], ["package.version", "Local Python version:"], ["package.pointer", "Compatibility PyPI package:"], ["npm.identity", "npm package:"], ["npm.version", "npm version:"], ["registry.identity", "Registry identity:"], ["registry.version", "Registry metadata version:"], ["registry.python", "Registry PyPI binding:"], ["registry.npm", "Registry npm binding:"], ["hosted.resource", "Hosted resource:"], ["hosted.metadata", "Observed OAuth resource metadata:"], ["hosted.authorization_servers", "Advertised authorisation servers:"], ["hosted.discovery", "Public discovery returned"], ["tools.count", "Declared local tool count:"], ["protocols", "Local protocol declarations:"], ["runtime_protocols", "Local runtime protocol declarations:"]];
+const renderedFields = [["package.identity", "Local Python package:"], ["package.version", "Local Python version:"], ["package.pointer", "Compatibility PyPI package:"], ["npm.identity", "npm package:"], ["npm.version", "npm version:"], ["registry.identity", "Registry identity:"], ["registry.version", "Registry metadata version:"], ["registry.python", "Registry PyPI binding:"], ["registry.npm", "Registry npm binding:"], ["hosted.resource", "Hosted resource:"], ["hosted.metadata", "Observed OAuth resource metadata:"], ["hosted.authorization_servers", "Advertised authorisation servers:"], ["hosted.discovery", "Public discovery returned"], ["protocols", "Local protocol declarations:"], ["runtime_protocols", "Local runtime protocol declarations:"]];
 
 export function changedRenderedFields(actual, expected) {
   const lineFor = (text, label) => text.split(/\r?\n/).find((line) => line.trimStart().startsWith(label));
@@ -159,7 +157,7 @@ export async function checkContract({ sdkDir, pin, publications = JSON.parse(rea
   }
   const npmPackage = JSON.parse(readFileSync(resolve(sdkDir, owned[4]), "utf8"));
   const contract = JSON.parse(readFileSync(resolve(sdkDir, owned[3]), "utf8"));
-  const { package: pkg, protocols, runtime_protocols: runtimeProtocols, tools, hosted, uploads } = contract;
+  const { package: pkg, protocols, runtime_protocols: runtimeProtocols, hosted } = contract;
   assert.match(pkg.identity, /\S/, "package.identity");
   assert.ok(typeof pkg.version === "string" && semver.test(pkg.version), "package.version must be valid SemVer 2.0.0");
   const project = readProjectMetadata(sdkDir);
@@ -171,23 +169,13 @@ export async function checkContract({ sdkDir, pin, publications = JSON.parse(rea
     assert.ok(values.every(validDate), `${name} must contain real ISO dates`);
   }
   assert.ok(protocols.every((value) => runtimeProtocols.includes(value)), "certified protocols must be accepted at runtime");
-  const count = Object.values(tools.by_surface).reduce((sum, entries) => sum + entries.length, 0);
-  assert.equal(tools.count, count, "tools.count must equal tools.by_surface total");
-  assert.ok(Number.isInteger(tools.count) && tools.count >= 0, "tools.count must be a non-negative integer");
   assert.equal(hosted.resource, "https://mcp.qubrics.com/mcp", "hosted.resource");
   assert.deepEqual(hosted.transports, ["streamable-http"], "hosted.transports");
-  assert.equal(uploads.inline_decoded_max_bytes, 32768, "uploads.inline_decoded_max_bytes must remain 32768 for the documented 32 KiB cap");
-  assert.equal(uploads.mailbox.tool, "mailbox_upload_attachment", "uploads.mailbox.tool");
-  assert.equal(uploads.mailbox.inline_property, "content_base64", "uploads.mailbox.inline_property");
-  assert.deepEqual(uploads.mailbox.modes, ["content_base64", "presign_upload_url"], "mailbox modes must remain content_base64 and presign_upload_url");
-  assert.deepEqual([uploads.mailbox.presigned_max_bytes, uploads.mailbox.request_schema_max_bytes], [7500000, 7500000], "mailbox upload limits must remain 7500000 bytes");
-  assert.equal(uploads.sending.presigned_tool, "sending_create_attachment_upload", "uploads.sending.presigned_tool");
-  assert.equal(uploads.sending.limit_authority, "upload intent response max_size_bytes", "uploads.sending.limit_authority");
   verifyPublishedPackages({ publications, pkg, npmPackage });
   verifyRegistrySnapshot({ publication: publications.registry, snapshot: registrySnapshot });
   verifyHostedDiscovery({ discovery: publications.hosted, hosted });
   const { python, npm, registry, hosted: discovery } = publications;
-  return { contract, projection: { identity: pkg.identity, version: pkg.version, pointerIdentity: python.pointerIdentity, pointerVersion: python.pointerVersion, npmIdentity: npmPackage.name, npmVersion: npmPackage.version, registryIdentity: registry.identity, registryVersion: registry.version, registryPythonIdentity: registry.pythonIdentity, registryPythonVersion: registry.pythonVersion, registryNpmIdentity: registry.npmIdentity, registryNpmVersion: registry.npmVersion, protocols, runtimeProtocols, toolCount: tools.count, resource: discovery.resource, resourceMetadataUrl: discovery.resourceMetadataUrl, authorizationServers: discovery.authorizationServers, initializeStatus: discovery.unauthenticatedInitializeStatus, metadataStatus: discovery.resourceMetadataStatus } };
+  return { contract, projection: { identity: pkg.identity, version: pkg.version, pointerIdentity: python.pointerIdentity, pointerVersion: python.pointerVersion, npmIdentity: npmPackage.name, npmVersion: npmPackage.version, registryIdentity: registry.identity, registryVersion: registry.version, registryPythonIdentity: registry.pythonIdentity, registryPythonVersion: registry.pythonVersion, registryNpmIdentity: registry.npmIdentity, registryNpmVersion: registry.npmVersion, protocols, runtimeProtocols, resource: discovery.resource, resourceMetadataUrl: discovery.resourceMetadataUrl, authorizationServers: discovery.authorizationServers, initializeStatus: discovery.unauthenticatedInitializeStatus, metadataStatus: discovery.resourceMetadataStatus } };
 }
 
 export const hostedTools = ["search", "execute"];
@@ -196,6 +184,16 @@ export function checkHostedTools(page) {
   const section = page.split(/^## Hosted tools\r?$/m)[1]?.split(/^## /m)[0] ?? "";
   const documented = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
   assert.deepEqual(documented, hostedTools, "Hosted tools table must list exactly search and execute");
+}
+
+// Every retired per-operation tool name has this shape; changelog.mdx keeps its history.
+const oldToolName = /\b(?:qubrics_)?(?:mailbox|management|sending)_(?:batch|check|control|count|create|delete|get|list|read|request|resume|search|send|suspend|test|update|upload|verify|wait)_[a-z_]+\b/;
+const unpublished = new Set([".git", ".claude", ".tmp", "node_modules", "automation", "evidence", "drafts"]);
+
+export function checkNoOldToolNames(root) {
+  const pages = readdirSync(root, { recursive: true }).filter((path) => path.endsWith(".mdx") && path !== "changelog.mdx" && !unpublished.has(path.split(sep)[0]));
+  const hits = pages.flatMap((path) => readFileSync(resolve(root, path), "utf8").split("\n").flatMap((line, index) => oldToolName.test(line) ? [`${path}:${index + 1}`] : []));
+  assert.deepEqual(hits, [], `Docs must not name retired MCP tools: ${hits.join(", ")}`);
 }
 
 async function main() {
@@ -207,6 +205,7 @@ async function main() {
   const snippet = resolve("snippets/mcp-release-facts.mdx");
   const result = await checkContract({ sdkDir: resolve(sdkDir), pin });
   checkHostedTools(readFileSync(resolve("ai-integrations/mcp/index.mdx"), "utf8"));
+  checkNoOldToolNames(resolve("."));
   const rendered = renderSnippet(result.projection);
   if (mode === "write") return writeFileSync(snippet, rendered);
   const actual = readFileSync(snippet, "utf8");

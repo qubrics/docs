@@ -11,12 +11,11 @@ keywords:
     "AI SDK",
     "OpenAI Agents SDK",
     "Google ADK",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "Qubrics MCP",
   ]
 ---
 
-Use this section to wire Qubrics into an agent you are building in code. Every framework here reaches Qubrics through MCP, so the tools your agent gets are the tools your key or grant allows.
+Use this section to wire Qubrics into an agent you are building in code. Every framework here connects to hosted Qubrics MCP at `https://mcp.qubrics.com/mcp`, so the operations your agent can run are the ones your key or grant allows.
 
 <Info>
   These pages cover frameworks you build agents with. To configure Qubrics in a
@@ -25,8 +24,8 @@ Use this section to wire Qubrics into an agent you are building in code. Every f
 </Info>
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 ## Choose a connection
@@ -35,17 +34,10 @@ Framework agents run without a browser, so pick the connection your runtime can 
 
 | Connection | Use it when | How the key travels |
 | --- | --- | --- |
-| Local stdio | Your process can launch `qubrics-mcp` on the same machine. | Process environment |
-| Private HTTP | Your agent runs elsewhere, or your framework only accepts a URL. | `Authorization` header |
+| Hosted with a team API key | Your framework's MCP client can send custom headers. | `Authorization: Bearer` header with an `smx_int_` or `smx_root_` key |
 | Hosted OAuth | Your framework can complete a browser MCP OAuth flow or hold an OAuth client provider. | Qubrics-issued token |
 
-Local stdio is the shortest path for a single service. Private HTTP suits containers, serverless runtimes, and any framework whose MCP client sends headers but cannot spawn a process.
-
-<Note>
-  The local package installs from PyPI, so a stdio connection needs Python
-  available in the same runtime. Choose private HTTP when your service runs
-  somewhere that cannot install it.
-</Note>
+A team API key is the shortest path for a service, container, or serverless runtime. Every framework below shows the header setup.
 
 ## Pick your framework
 
@@ -57,7 +49,7 @@ Local stdio is the shortest path for a single service. Private HTTP suits contai
     Load tools through the LangChain MCP adapters.
   </Card>
   <Card title="CrewAI" icon="users" href="/ai-integrations/frameworks/crewai">
-    Attach tools to a crew with `MCPServerAdapter`.
+    Attach tools to an agent with `MCPServerHTTP`.
   </Card>
   <Card title="AI SDK" icon="code" href="/ai-integrations/frameworks/ai-sdk">
     Use `createMCPClient` with `generateText` or `streamText`.
@@ -72,17 +64,19 @@ Local stdio is the shortest path for a single service. Private HTTP suits contai
 
 ## What your agent can do
 
-Hosted OAuth connections get two tools, `search` and `execute`, that reach the operations your grant allows. Local and private HTTP tool names come from the current public API surfaces. Open your framework's tool listing after connecting to see what a given key exposes.
+Every connection gets two tools. `search` finds the operation for a task, and `execute` runs it with its ID. The key's permissions decide which operations `search` returns and `execute` runs.
 
-| Surface | Typical agent work | Key |
+| Surface | Typical agent work | Key permissions |
 | --- | --- | --- |
-| Mailbox | List, search, read, thread, label, and reply from granted mailboxes. | `smx_mbx_` or scoped `smx_agent_` |
-| Sending | Send single or batch email. | Send-capable `smx_mbx_`, or owner-approved Sending-resource `smx_agent_` |
-| Management | Provision mailboxes, domains, sending accounts, and webhooks. | `smx_int_` or `smx_root_` |
+| Mailbox | List, search, read, thread, label, and reply from granted mailboxes. | **Read** or **Write** on **Mailboxes**, plus **Send email** to reply |
+| Sending | Send single or batch email. | **Send email** |
+| Management | Provision mailboxes, domains, sending accounts, and webhooks. | **Write** on **Account** |
 
 <Warning>
-  Give an agent the narrowest surface that completes its task. A mailbox-scoped
-  key confines the agent to the mail you granted it. A key with team-wide access does not.
+  Give an agent the narrowest permissions that complete its task, and select
+  only the mailboxes it needs under the key's resources. A key limited to some
+  mailboxes confines the agent to that mail. A key with team-wide access does
+  not. See [API keys](/account/api-keys).
 </Warning>
 
 ## Sending stays gated
@@ -93,7 +87,7 @@ A durable `smx_agent_` token carries `mailbox.read` and `email.receive`, not `em
 
 <CardGroup cols={2}>
   <Card title="MCP" icon="plug" href="/ai-integrations/mcp">
-    Review connection modes, environment variables, and tool discovery.
+    Review the hosted tools and their inputs.
   </Card>
   <Card title="Agent access" icon="user-shield" href="/ai-integrations/agent-access">
     Register an agent and complete owner approval.

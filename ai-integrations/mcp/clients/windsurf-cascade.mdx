@@ -4,68 +4,28 @@ description: "Configure Qubrics MCP in Windsurf and Cascade."
 keywords: ["Windsurf and Cascade","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## Hosted OAuth
 
-<McpUpgradeSafety />
+Use the hosted endpoint:
 
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
+```text
+https://mcp.qubrics.com/mcp
 ```
 
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Add this to `~/.codeium/windsurf/mcp_config.json`.
+Use **Open MCP config file** in Cascade's MCP menu, then add this server to `mcp_config.json`:
 
 ```json
 {
   "mcpServers": {
-    "qubrics-mailbox": {
-      "command": "qubrics-mcp-mailbox",
-      "env": {
-        "QUBRICS_API_KEY": "smx_mbx_..."
-      }
+    "qubrics": {
+      "serverUrl": "https://mcp.qubrics.com/mcp"
     }
   }
 }
 ```
 
-## Private HTTP
+Cascade supports OAuth for remote Streamable HTTP servers. Complete the Qubrics authorisation flow when it opens. See the Cascade <a href="https://docs.windsurf.com/plugins/cascade/mcp" rel="nofollow noopener noreferrer" target="_blank">MCP guide</a> for config file locations.
 
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```json
-{
-  "mcpServers": {
-    "qubrics-local": {
-      "serverUrl": "http://127.0.0.1:8765/mcp",
-      "headers": {
-        "Authorization": "Bearer local-mcp-token"
-      }
-    }
-  }
-}
-```
+After you authorise the connection, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

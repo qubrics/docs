@@ -4,68 +4,62 @@ description: "Give an OpenAI Agents SDK agent a Qubrics mailbox through an MCP s
 keywords:
   [
     "OpenAI Agents SDK",
-    "MCPServerStdio",
     "MCPServerStreamableHttp",
     "agent email",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "Qubrics MCP",
   ]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-Use this page to attach Qubrics to an <a href="https://openai.github.io/openai-agents-python/" rel="nofollow noopener noreferrer" target="_blank">OpenAI Agents SDK</a> agent. Servers passed to `mcp_servers` expose their tools to the agent automatically, so you do not write tool wrappers.
+Use this page to attach Qubrics to an <a href="https://openai.github.io/openai-agents-python/" rel="nofollow noopener noreferrer" target="_blank">OpenAI Agents SDK</a> agent. Servers passed to `mcp_servers` expose their tools to the agent automatically, so you do not write tool wrappers. Hosted Qubrics MCP gives the agent two tools: `search` finds the operation for a task, and `execute` runs it.
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 ## Requirements
 
 - Python 3.10 or newer.
 - `openai-agents` installed.
-- A Qubrics key for the surface you are calling. Mailbox work needs an `smx_mbx_` key or a scoped `smx_agent_` token.
+- A Qubrics team API key (`smx_int_`, or an older `smx_root_` key). Its permissions and selected mailboxes decide what the agent can do. See [API keys](/account/api-keys).
 
 ## Install
 
-<McpUpgradeSafety />
-
 ```bash
 pip install openai-agents
-pip install --upgrade qubrics-mcp==3.0.1
 ```
 
-## Connect over local stdio
+## Connect to hosted MCP
 
-The SDK manages the subprocess for you and passes your key through its environment.
+`MCPServerStreamableHttp` connects over Streamable HTTP and sends your key in the `Authorization` header.
 
 ```python triage.py
 import asyncio
 import os
 
 from agents import Agent, Runner
-from agents.mcp import MCPServerStdio
+from agents.mcp import MCPServerStreamableHttp
 
 
 async def main() -> None:
-    async with MCPServerStdio(
-        name="Qubrics mailbox",
+    async with MCPServerStreamableHttp(
+        name="Qubrics",
         params={
-            "command": "qubrics-mcp-mailbox",
-            "env": {"QUBRICS_API_KEY": os.environ["QUBRICS_MAILBOX_API_KEY"]},
+            "url": "https://mcp.qubrics.com/mcp",
+            "headers": {"Authorization": f"Bearer {os.environ['QUBRICS_API_KEY']}"},
+            "timeout": 10,
         },
         cache_tools_list=True,
+        max_retry_attempts=3,
     ) as server:
         agent = Agent(
             name="Inbox agent",
             instructions=(
                 "You triage the mailbox you have been granted. "
-                "Search before you read, and quote the message you acted on."
+                "Use search to find the operation for a task, then execute to run it."
             ),
             mcp_servers=[server],
         )
-
         result = await Runner.run(agent, "What arrived overnight that needs a reply?")
         print(result.final_output)
 
@@ -73,78 +67,40 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Run more than one surface by switching to the `qubrics-mcp` entry point:
+The agent calls `search` with a plain-words task, such as `list recent messages`, then calls `execute` with the returned operation ID, such as `mailboxListMessages`.
+
+## Require approval before an agent acts
+
+The SDK can hold a tool for approval before it runs. `execute` runs every operation, including sends, so hold it for approval when a human should see each action first. `search` only finds operations and can run freely.
 
 ```python
-params={
-    "command": "qubrics-mcp",
-    "env": {
-        "QUBRICS_MCP_SURFACES": "mailbox,sending",
-        "QUBRICS_MAILBOX_API_KEY": os.environ["QUBRICS_MAILBOX_API_KEY"],
-        "QUBRICS_SENDING_API_KEY": os.environ["QUBRICS_SENDING_API_KEY"],
-    },
-}
-```
-
-## Connect over private HTTP
-
-Use this when the agent runs somewhere it cannot spawn a process. Start the server yourself:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Then connect with the streamable HTTP server:
-
-```python
-import os
-
-from agents.mcp import MCPServerStreamableHttp
-
 server = MCPServerStreamableHttp(
-    name="Qubrics mailbox",
-    params={
-        "url": "http://127.0.0.1:8765/mcp",
-        "headers": {"Authorization": f"Bearer {os.environ['QUBRICS_MCP_HTTP_BEARER_TOKEN']}"},
-        "timeout": 10,
-    },
-    cache_tools_list=True,
-    max_retry_attempts=3,
-)
-```
-
-## Require approval before an agent sends
-
-The SDK can hold a tool for approval before it runs. Pair this with the Qubrics sending gate when a human should see the message first.
-
-```python
-server = MCPServerStdio(
     name="Qubrics",
-    params={"command": "qubrics-mcp-mailbox", "env": {"QUBRICS_API_KEY": mailbox_key}},
-    tool_filter=["qubrics_mailbox_list_messages", "qubrics_mailbox_search_message_snippets", "qubrics_mailbox_get_message"],
-    require_approval="never",
+    params={
+        "url": "https://mcp.qubrics.com/mcp",
+        "headers": {"Authorization": f"Bearer {os.environ['QUBRICS_API_KEY']}"},
+    },
+    require_approval={"always": {"tool_names": ["execute"]}},
 )
 ```
 
 <Note>
-  `tool_filter` narrows what the model can see at all. Use it to build a
-  read-only triage agent, then add the sending tools only to the agent that is
-  meant to reply.
+  The key decides what `execute` may run. For a read-only triage agent, give it
+  a key made from the **Read only** starting point, and keep sending on a
+  separate agent and key. See [API keys](/account/api-keys).
 </Note>
 
 ## Give each user their own mailbox
 
-Mailbox-scoped keys are the isolation boundary. Open a server per tenant so the agent working one tenant structurally cannot read another tenant's mail.
+Use one key per tenant, with its resources set to that tenant's mailboxes. Open a server per tenant so the agent working one tenant cannot read another tenant's mail.
 
 ```python
-def server_for(mailbox_key: str) -> MCPServerStdio:
-    return MCPServerStdio(
-        name="Qubrics mailbox",
+def server_for(tenant_key: str) -> MCPServerStreamableHttp:
+    return MCPServerStreamableHttp(
+        name="Qubrics",
         params={
-            "command": "qubrics-mcp-mailbox",
-            "env": {"QUBRICS_API_KEY": mailbox_key},
+            "url": "https://mcp.qubrics.com/mcp",
+            "headers": {"Authorization": f"Bearer {tenant_key}"},
         },
         cache_tools_list=True,
     )
@@ -152,21 +108,20 @@ def server_for(mailbox_key: str) -> MCPServerStdio:
 
 ## Sending stays gated
 
-A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `email.send`. After a named human owner accepts the invite and approves sending, exchange the durable token for a one-hour Sending-resource token and pass that as `QUBRICS_SENDING_API_KEY`.
+Sending needs a key with the **Send email** permission. Keep sending on a separate agent and key when a human should review replies first.
 
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="The agent sees no tools">
-    Confirm the surfaces the server started with. `qubrics-mcp` requires
-    `QUBRICS_MCP_SURFACES`; the single-surface entry points do not. Check
-    `tool_filter` as well, since it hides everything it does not name.
+    Confirm the URL is `https://mcp.qubrics.com/mcp` and the `Authorization`
+    header carries `Bearer` followed by your key. Check `tool_filter` as well,
+    since it hides everything it does not name.
   </Accordion>
 
-  <Accordion title="The subprocess exits immediately">
-    Check the key prefix. Mailbox accepts `smx_mbx_` or a scoped `smx_agent_`,
-    Sending accepts a send-capable `smx_mbx_` or an owner-approved
-    Sending-resource `smx_agent_`, and Management requires `smx_int_` or `smx_root_`.
+  <Accordion title="The connection returns 401">
+    Use a team API key (`smx_int_` or `smx_root_`). Mailbox-only `smx_mbx_`
+    keys cannot call `search` or `execute`.
   </Accordion>
 
   <Accordion title="Tool calls time out">
@@ -174,9 +129,9 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
     transient list and call failures retry with backoff.
   </Accordion>
 
-  <Accordion title="You granted more than one mailbox">
-    Start the workflow with `qubrics_mailbox_list_granted_mailboxes` and pass the
-    returned `mailbox_id` to tools that act on one mailbox.
+  <Accordion title="Your key selects more than one mailbox">
+    Run `mailboxListGrantedMailboxes` with `execute` first. Pass the chosen
+    mailbox's `id` as `mailbox_id` to operations that act on one mailbox.
   </Accordion>
 </AccordionGroup>
 
@@ -187,7 +142,7 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
     Compare connections across frameworks.
   </Card>
   <Card title="MCP" icon="plug" href="/ai-integrations/mcp">
-    Review environment variables and tool discovery.
+    Review the hosted tools and their inputs.
   </Card>
   <Card title="Agent access" icon="user-shield" href="/ai-integrations/agent-access">
     Register an agent and complete owner approval.
