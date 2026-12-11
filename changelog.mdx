@@ -4,6 +4,15 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Mailbox sends with an invalid attachment type now fail straight away" }}>
+  ## Bug fixes
+
+Sending through the Mailbox API used to reject an attachment `content_type` only when it held a line break. Other bad values got through. A value like `text/plain; charset=utf-8` carries a parameter, so we stored the message and then couldn't finish processing it, which meant it never went out while the send call kept returning an error however often you retried.
+
+Each attachment `content_type` now has to be a bare `type/subtype` value, such as `text/plain` or `application/pdf`. Anything else returns `422 validation_error` with `param` set to `attachments` the moment you send, so you can fix the value and try again. Messages already stuck are marked as failed on their next processing attempt. Resend them with a corrected `content_type`.
+
+</Update>
+
 <Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Sending errors no longer tell you to upgrade to Pro" }}>
   ## Bug fixes
 
