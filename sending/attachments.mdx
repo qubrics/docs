@@ -167,7 +167,7 @@ Range requests are still supported on attachment downloads, including short-live
 1. Wait for or list messages.
 2. Read the message metadata and find the attachment.
 3. For MCP, run `mailboxRequestAttachmentText` with the message ID and attachment ID in `params.path`, then poll `mailboxGetAttachmentText`.
-4. Use returned inline text directly, or fetch the returned link promptly for binary or oversized files.
+4. When `data.status` is `complete` and `data.outcome` is `ready`, use `data.text`, and check `data.truncated`. For other outcomes, or binary or oversized files, take the attachment's `download_url` from `mailboxGetMessage` and fetch it promptly.
 5. If the URL expired, re-read the message or attachment metadata and fetch the new URL.
 
 Do not construct attachment URLs manually.

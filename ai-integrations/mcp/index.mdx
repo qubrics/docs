@@ -163,7 +163,7 @@ The local `qubrics-mcp` package, the `sendmux-mcp` compatibility package and the
 
 ## Compatibility names
 
-Use the Qubrics names in new integrations. Existing integrations keep working.
+Use the Qubrics names in new integrations. Existing REST, SDK, CLI and webhook integrations keep working. MCP is the exception: its per-operation tools are gone.
 
 For supported environment settings, the SDKs and CLI read `QUBRICS_*` before the matching `SENDMUX_*` name. You can update a configuration while keeping older variables in place, including `SENDMUX_API_KEY`, `SENDMUX_ACCESS_TOKEN`, `SENDMUX_BASE_URL`, `SENDMUX_PROFILE`, `SENDMUX_APP_BASE_URL`, `SENDMUX_SENDING_BASE_URL`, `SENDMUX_MAILBOX_API_KEY`, `SENDMUX_MANAGEMENT_API_KEY` and `SENDMUX_SENDING_API_KEY`.
 
@@ -180,9 +180,9 @@ Each Qubrics header has a retained header with the same value. Requests accept e
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
 
-MCP has no per-operation tools. Use `search` and `execute` in place of the earlier tool names.
+To migrate an MCP workflow that called a per-operation tool, run `search` with the task in plain words, then run the returned operation ID with `execute`. For example, list messages by running `mailboxListMessages` with `execute`. The REST, SDK and CLI names on this page are not affected.
 
-New mail webhook event data includes both `qubrics_message_id` and `sendmux_message_id` with the same value, which can be null. Older retained payloads and deliveries queued before this release can contain only `sendmux_message_id`. All compatibility names remain supported indefinitely.
+New mail webhook event data includes both `qubrics_message_id` and `sendmux_message_id` with the same value, which can be null. Older retained payloads and deliveries queued before this release can contain only `sendmux_message_id`. The REST, SDK, CLI and webhook compatibility names on this page remain supported indefinitely.
 
 ## Tool discovery
 

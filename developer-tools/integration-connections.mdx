@@ -12,9 +12,9 @@ Use a connection endpoint to check a credential before running a workflow. The r
 | --- | --- | --- |
 | Sending | `GET https://smtp.qubrics.com/api/v1/me` | A Sending credential or REST OAuth grant with `email.send`. |
 | Management | `GET https://app.qubrics.com/api/v1/me` | A team API key (`smx_int_`, or an older `smx_root_` key), or REST OAuth grant with Management access; no additional read permission. |
-| Mailbox | `GET https://api.qubrics.com/v1/mailbox/connection` | A mailbox or integration credential, or supported access token with Mailbox access; no additional read permission. |
+| Mailbox | `GET https://app.qubrics.com/api/v1/mailbox/connection` | A mailbox or integration credential, or supported access token with Mailbox access; no additional read permission. |
 
-Use the same credential for the connection test and the workflow. A key that only sends does not need a Management key to connect. Older `smx_root_` keys are rejected by the Mailbox connection endpoint; `smx_mbx_` keys are rejected by the Management connection endpoint.
+Connection tests keep each API's own host because the Sending and Management tests share the `/me` path. Use the same credential for the connection test and the workflow. A key that only sends does not need a Management key to connect. Older `smx_root_` keys are rejected by the Mailbox connection endpoint; `smx_mbx_` keys are rejected by the Management connection endpoint.
 
 These checks do not send email, check credits or provider readiness, read mailbox storage, or require a mailbox selection. A successful connection test confirms authentication for that API. Each workflow action still enforces its permissions and service requirements.
 

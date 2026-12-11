@@ -79,9 +79,9 @@ Every connection gets two tools. `search` finds the operation for a task, and `e
   not. See [API keys](/account/api-keys).
 </Warning>
 
-## Sending stays gated
+## Sending needs its own permission
 
-A durable `smx_agent_` token carries `mailbox.read` and `email.receive`, not `email.send`. A named human owner has to accept the invite and approve sending before the agent exchanges that token for a one-hour Sending-resource token. Build the approval step into your agent's flow rather than around it.
+Sending needs a key with the **Send email** permission. Keep sending on a separate agent and key when a human should review replies first.
 
 ## Next steps
 
