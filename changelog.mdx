@@ -4,6 +4,19 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Sending errors no longer tell you to upgrade to Pro" }}>
+  ## Bug fixes
+
+Some SMTP and Sending API errors still told you to "Upgrade to Pro to continue", but there is no Pro plan to upgrade to. They now say what to do instead:
+
+- When your team reaches its [daily sending limit](/account/billing#unfunded-sending-limit), the error reads "Daily sending limit reached. Top up your balance to lift this limit." Your first card-funded top-up lifts the limit.
+- When a send is refused because your balance has run out, the error reads "Your team's balance is too low to send. Add credit to keep sending."
+- When your team's billing status blocks sending, the error reads "Sending is unavailable for this team. Review its billing status to continue."
+
+The error codes and HTTP status codes are unchanged.
+
+</Update>
+
 <Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Auto top-up now works for teams from before usage-based pricing" }}>
   ## Bug fixes
 
