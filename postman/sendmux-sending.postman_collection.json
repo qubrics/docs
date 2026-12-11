@@ -908,7 +908,7 @@
                   "value": "application/json"
                 }
               ],
-              "name": "Rate limit exceeded or Free daily sending limit reached (Retry-After header included)",
+              "name": "Rate limit exceeded or daily sending limit reached (Retry-After header included)",
               "status": "Too Many Requests"
             },
             {
@@ -1102,7 +1102,7 @@
                   "value": "application/json"
                 }
               ],
-              "name": "Rate limit exceeded or Free daily sending limit reached (Retry-After header included)",
+              "name": "Rate limit exceeded or daily sending limit reached (Retry-After header included)",
               "status": "Too Many Requests"
             },
             {
