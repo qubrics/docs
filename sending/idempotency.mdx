@@ -33,7 +33,7 @@ Network timeouts and client retries can send the same request more than once. `I
 ## Example
 
 ```bash
-curl -X POST https://smtp.qubrics.com/api/v1/emails/send \
+curl -X POST https://api.qubrics.com/v1/emails/send \
   -H "Authorization: Bearer smx_mbx_your_key_here" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: order-confirmation-12345" \

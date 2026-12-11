@@ -53,7 +53,7 @@ changed since a prior `query_state`. Omit `since_query_state` to get the
 current query state for a filter without a change list.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/messages/query-changes?since_query_state=message_query_state_token&q=invoice&limit=100" \
+curl "https://api.qubrics.com/v1/mailbox/messages/query-changes?since_query_state=message_query_state_token&q=invoice&limit=100" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
@@ -80,7 +80,7 @@ curl "https://app.qubrics.com/api/v1/mailbox/messages/query-changes?since_query_
 `since_state` to get the current folder state without a change list.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/folders/changes?since_state=folder_state_token" \
+curl "https://api.qubrics.com/v1/mailbox/folders/changes?since_state=folder_state_token" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
@@ -90,7 +90,7 @@ curl "https://app.qubrics.com/api/v1/mailbox/folders/changes?since_state=folder_
 `since_query_state` to get the current folder query state.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/folders/query-changes?since_query_state=folder_query_state_token" \
+curl "https://api.qubrics.com/v1/mailbox/folders/query-changes?since_query_state=folder_query_state_token" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
@@ -100,7 +100,7 @@ curl "https://app.qubrics.com/api/v1/mailbox/folders/query-changes?since_query_s
 omitted. Pass a comma-separated `types` list to receive a typed state map.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/changes?types=messages,folders,threads,submissions,identities,quotas" \
+curl "https://api.qubrics.com/v1/mailbox/changes?types=messages,folders,threads,submissions,identities,quotas" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 

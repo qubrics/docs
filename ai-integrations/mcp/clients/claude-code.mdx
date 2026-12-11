@@ -4,8 +4,6 @@ description: "Configure Qubrics MCP in Claude Code."
 keywords: ["Claude Code","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
 ## Hosted OAuth
@@ -22,50 +20,4 @@ claude mcp add qubrics --transport http https://mcp.qubrics.com/mcp
 
 Use `/mcp` in Claude Code if the server is listed as requiring authentication.
 
-## Local stdio
-
-<McpUpgradeSafety />
-
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-```
-
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-```bash
-claude mcp add qubrics-mailbox \
-  --transport stdio \
-  --env QUBRICS_API_KEY="$QUBRICS_MBX_KEY" \
-  -- qubrics-mcp-mailbox
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```bash
-claude mcp add qubrics-local \
-  --transport http \
-  --header "Authorization: Bearer local-mcp-token" \
-  http://127.0.0.1:8765/mcp
-```
+After you authorise the connection, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

@@ -5,27 +5,22 @@ keywords:
   [
     "MCP",
     "Model Context Protocol",
-    "qubrics-mcp",
-    "sendmux-mcp",
+    "search and execute",
     "AI agents",
     "Qubrics MCP",
   ]
 ---
-
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-import McpReleaseFacts from "/snippets/mcp-release-facts.mdx";
 
 Qubrics has two MCP connections. Use Doc Search MCP when you want an AI tool to search Qubrics docs. Use MCP when you want an agent to work with Qubrics tools you authorise.
 
 | Connection | Use it for | Server |
 | --- | --- | --- |
 | Doc Search MCP | Search Qubrics guides and API references. | `https://qubrics.com/docs/mcp` |
-| MCP | Use Management, Mailbox, and Sending tools. | `https://mcp.qubrics.com/mcp` or the local `qubrics-mcp` Python package |
+| MCP | Find and run Management, Mailbox, and Sending operations. | `https://mcp.qubrics.com/mcp` |
 
 <Info>
-  MCP exposes a curated agent toolset, not every API endpoint. Use the
-  SDKs, CLI, or API reference when you need full endpoint coverage.
+  MCP offers two tools, `search` and `execute`. Use the SDKs, CLI, or API
+  reference when you need an operation that MCP does not offer.
 </Info>
 
 ## Doc Search MCP
@@ -84,13 +79,11 @@ MCP exposes the product surfaces you grant.
 
 | Surface | Use it for | Access |
 | --- | --- | --- |
-| Mailbox | Search, read, organise, and send from granted mailboxes. | Hosted grant with Mailbox access, an `smx_mbx_` key, or a scoped `smx_agent_` token locally |
-| Management | Manage team resources such as domains, mailboxes, sending accounts, logs, metrics, billing, and webhooks. | Hosted grant with Management access, or an `smx_int_` or `smx_root_` key locally |
-| Sending | Send single or batch emails. | Hosted grant with Sending access, an `smx_mbx_` key, or an owner-approved Sending-resource `smx_agent_` token locally |
+| Mailbox | Search, read, organise, and send from granted mailboxes. | OAuth grant with Mailbox access, or a team API key with **Mailboxes** permissions |
+| Management | Manage team resources such as domains, mailboxes, sending accounts, logs, metrics, billing, and webhooks. | OAuth grant with Management access, or a team API key with **Account** permissions |
+| Sending | Send single or batch emails. | OAuth grant with Sending access, or a team API key with the **Send email** permission |
 
-Hosted MCP is the default when your client supports remote MCP with browser OAuth. It keeps Qubrics in the authorisation flow, avoids distributing manual API keys to agents, and shows only the tools allowed by the grant.
-
-<McpReleaseFacts />
+Use browser OAuth when your client supports remote MCP OAuth. OAuth keeps API keys out of agent configuration. The agent runs only the operations the grant allows. When a client or agent framework cannot open a browser, send a team API key as `Authorization: Bearer smx_int_...`. The key's permissions and selected mailboxes decide what the agent can run. Mailbox-only `smx_mbx_` keys cannot use `search` or `execute`.
 
 | Setting | Value |
 | --- | --- |
@@ -110,10 +103,47 @@ Use the Postman collection when you want to test MCP requests from Postman:
 
 When you connect, Qubrics asks you to choose a team, product surfaces, and mailbox access where relevant. Access tokens are short-lived. Refresh tokens rotate on use and can last up to 30 days unless the connection is disconnected or expires.
 
+## Hosted tools
+
+Hosted MCP offers two tools to every connection. Use `search` to find the operation for a task, then `execute` to run it with its ID. They work like the Gateway [search and execute](/developer-tools/gateway#find-and-call-an-endpoint) endpoints.
+
+| Tool | What it does |
+| --- | --- |
+| `search` | Finds Qubrics operations for a task. Returns the best matches you are allowed to use: ID, description, price, required parameters, and whether each reads or writes. |
+| `execute` | Runs one operation found with `search`. Permissions, limits, prices, and errors are the same as calling the operation directly. A paid operation is charged to your team's balance. |
+
+<AccordionGroup>
+  <Accordion title="search inputs">
+    | Input | Required | Description |
+    | --- | --- | --- |
+    | `query` | Yes | What you want to do, in plain words, for example `check an email address`. |
+    | `category` | No | Limit results to one category: `account`, `email`, `enrichment`, or `mailbox`. |
+    | `detail` | No | Set to `true` to return each operation's full input schema. |
+  </Accordion>
+
+  <Accordion title="execute inputs">
+    | Input | Required | Description |
+    | --- | --- | --- |
+    | `endpoint_id` | Yes | The operation ID returned by `search`, for example `mailboxListMessages`, `sendingSendEmail`, or `managementCreateDomain`. |
+    | `params` | Yes | The operation's input, shaped as its schema from `search` with `detail` set. |
+
+    An input schema groups values by where the operation reads them: `path`, `query`, `body`, and `headers`.
+
+    ```json
+    {
+      "endpoint_id": "mailboxListMessages",
+      "params": {
+        "query": { "q": "invoice", "limit": 10 }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
 <Note>
-  If you grant more than one mailbox, start mailbox workflows with
-  `qubrics_mailbox_list_granted_mailboxes` and pass the returned `mailbox_id` to tools
-  that act on one mailbox.
+  If you grant more than one mailbox, start mailbox workflows by running
+  `mailboxListGrantedMailboxes` with `execute`. Pass the selected mailbox's `id`
+  as `mailbox_id` to operations that act on one mailbox.
 </Note>
 
 ## Connection modes
@@ -122,119 +152,20 @@ When you connect, Qubrics asks you to choose a team, product surfaces, and mailb
   <Card title="Hosted OAuth" icon="shield-check" href="/ai-integrations/mcp/clients#hosted-oauth-clients">
     Use when your client can open a browser-based MCP OAuth flow.
   </Card>
-  <Card title="Local stdio" icon="terminal" href="/ai-integrations/mcp/clients#local-stdio-clients">
-    Use when your coding agent can launch a local command on your machine.
-  </Card>
-  <Card title="Private HTTP" icon="network-wired" iconType="solid" href="/ai-integrations/mcp/clients#private-http-clients">
-    Use when a client needs a URL but you run the MCP package yourself.
+  <Card title="API key header" icon="key" href="/ai-integrations/mcp/clients#api-key-clients">
+    Use this when a client or agent framework cannot open a browser.
   </Card>
 </CardGroup>
 
-## npm bridge
+## Retired local package
 
-Requires Node.js 22 or later. Run the npm bridge:
-
-```bash
-npx -y sendmux-mcp@1.0.2
-```
-
-The bridge connects stdio clients to the legacy hosted server at `https://mcp.sendmux.ai/mcp` through browser OAuth. Tools follow your hosted grant. Run the command as shown. The bridge accepts no connection arguments.
-
-```json
-{
-  "mcpServers": {
-    "qubrics": {
-      "command": "npx",
-      "args": ["-y", "sendmux-mcp@1.0.2"]
-    }
-  }
-}
-```
-
-## Local package
-
-<McpUpgradeSafety />
-
-Install the local package from PyPI:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-```
-
-Run one surface:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... qubrics-mcp-mailbox
-QUBRICS_API_KEY=smx_int_... qubrics-mcp-management
-QUBRICS_API_KEY=smx_mbx_... qubrics-mcp-sending
-```
-
-Run all product surfaces:
-
-```bash
-QUBRICS_MCP_SURFACES=mailbox,management,sending \
-QUBRICS_MAILBOX_API_KEY=smx_mbx_... \
-QUBRICS_MANAGEMENT_API_KEY=smx_int_... \
-QUBRICS_SENDING_API_KEY=smx_mbx_... \
-qubrics-mcp
-```
-
-The server validates key prefixes before starting. Management requires `smx_int_` or `smx_root_`. Sending accepts a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox accepts an `smx_mbx_` key or a scoped `smx_agent_` token.
-
-## Private HTTP
-
-HTTP mode is useful when your MCP client connects to a server URL but you still want to run the package yourself.
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-The endpoint defaults to `/mcp`. `/health` returns the selected surfaces. HTTP mode requires `QUBRICS_MCP_HTTP_BEARER_TOKEN` unless you explicitly start it with `--allow-unauthenticated-http`.
-
-## Configuration reference
-
-These settings apply to the local Python package.
-
-<AccordionGroup>
-  <Accordion title="Environment variables">
-    | Setting | Environment | Default |
-    | --- | --- | --- |
-    | Tool surfaces | `QUBRICS_MCP_SURFACES` | Required for `qubrics-mcp` |
-    | API key fallback | `QUBRICS_API_KEY` | None |
-    | Mailbox API key | `QUBRICS_MAILBOX_API_KEY` | None |
-    | Management API key | `QUBRICS_MANAGEMENT_API_KEY` | None |
-    | Sending API key | `QUBRICS_SENDING_API_KEY` | None |
-    | Management and Mailbox API base URL | `QUBRICS_APP_BASE_URL` | `https://app.qubrics.com/api/v1` |
-    | Sending API base URL | `QUBRICS_SENDING_BASE_URL` | `https://smtp.qubrics.com/api/v1` |
-    | Retry time budget, in seconds | `QUBRICS_MCP_RETRY_MAX_ELAPSED_SECONDS` | Unset |
-    | Transport | `QUBRICS_MCP_TRANSPORT` | `stdio` |
-    | HTTP host | `QUBRICS_MCP_HOST` | `127.0.0.1` |
-    | HTTP port | `QUBRICS_MCP_PORT` | `8765` |
-    | HTTP path | `QUBRICS_MCP_PATH` | `/mcp` |
-    | HTTP bearer token | `QUBRICS_MCP_HTTP_BEARER_TOKEN` | Required for HTTP |
-    | Allowed browser origins | `QUBRICS_MCP_ALLOWED_ORIGINS` | No browser origins |
-  </Accordion>
-
-  <Accordion title="Protected environment input">
-    ```bash
-    QUBRICS_MCP_SURFACES=mailbox,management,sending \
-    QUBRICS_MAILBOX_API_KEY="$QUBRICS_MBX_KEY" \
-    QUBRICS_MANAGEMENT_API_KEY="$QUBRICS_ROOT_KEY" \
-    QUBRICS_SENDING_API_KEY="$QUBRICS_SENDING_KEY" \
-    qubrics-mcp
-    ```
-  </Accordion>
-</AccordionGroup>
+The local `qubrics-mcp` package, the `sendmux-mcp` compatibility package and the `sendmux-mcp` npm bridge are retired. Connect existing setups to `https://mcp.qubrics.com/mcp` instead. The earlier `https://mcp.sendmux.ai/mcp` address serves the same two tools.
 
 ## Compatibility names
 
-Use the Qubrics names in new integrations. Existing integrations keep working.
+Use the Qubrics names in new integrations. Existing REST, SDK, CLI and webhook integrations keep working. MCP is the exception: its per-operation tools are gone.
 
-The PyPI `sendmux-mcp` 3.0.0 compatibility package installs `qubrics-mcp` and retains the legacy `sendmux-mcp` commands. Use `qubrics.mcp` for Python imports.
-
-For supported environment settings, the SDKs, CLI and MCP server read `QUBRICS_*` before the matching `SENDMUX_*` name. You can update a configuration while keeping older variables in place, including `SENDMUX_API_KEY`, `SENDMUX_ACCESS_TOKEN`, `SENDMUX_BASE_URL`, `SENDMUX_PROFILE`, `SENDMUX_APP_BASE_URL`, `SENDMUX_SENDING_BASE_URL`, `SENDMUX_MAILBOX_API_KEY`, `SENDMUX_MANAGEMENT_API_KEY` and `SENDMUX_SENDING_API_KEY`. Each `QUBRICS_MCP_*` setting in the configuration reference also accepts its matching `SENDMUX_MCP_*` name.
+For supported environment settings, the SDKs and CLI read `QUBRICS_*` before the matching `SENDMUX_*` name. You can update a configuration while keeping older variables in place, including `SENDMUX_API_KEY`, `SENDMUX_ACCESS_TOKEN`, `SENDMUX_BASE_URL`, `SENDMUX_PROFILE`, `SENDMUX_APP_BASE_URL`, `SENDMUX_SENDING_BASE_URL`, `SENDMUX_MAILBOX_API_KEY`, `SENDMUX_MANAGEMENT_API_KEY` and `SENDMUX_SENDING_API_KEY`.
 
 Each Qubrics header has a retained header with the same value. Requests accept either name wherever that header is valid:
 
@@ -249,39 +180,25 @@ Each Qubrics header has a retained header with the same value. Requests accept e
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
 
-MCP tools add `qubrics_` before their existing names, so `qubrics_mailbox_list_granted_mailboxes` and `mailbox_list_granted_mailboxes` call the same handler and return the same result, as do the corresponding `management_*` and `sending_*` tool names.
+To migrate an MCP workflow that called a per-operation tool, run `search` with the task in plain words, then run the returned operation ID with `execute`. For example, list messages by running `mailboxListMessages` with `execute`. The REST, SDK and CLI names on this page are not affected.
 
-New mail webhook event data includes both `qubrics_message_id` and `sendmux_message_id` with the same value, which can be null. Older retained payloads and deliveries queued before this release can contain only `sendmux_message_id`. All compatibility names remain supported indefinitely.
+New mail webhook event data includes both `qubrics_message_id` and `sendmux_message_id` with the same value, which can be null. Older retained payloads and deliveries queued before this release can contain only `sendmux_message_id`. The REST, SDK, CLI and webhook compatibility names on this page remain supported indefinitely.
 
 ## Tool discovery
 
 <Accordion title="How tool discovery works">
-  Tool names are generated from the current public API surfaces. Open your MCP client's tool picker after authorisation to see the tools available to that connection.
-
-  Hosted connections show only the tools allowed by the selected product surfaces, permissions, and mailbox grant. Local servers show the tools for the surfaces and keys you provide at startup.
+  Every connection shows `search` and `execute`. `search` returns only the operations allowed by the selected product surfaces, permissions, and mailbox grant, or by the team API key's permissions and selected mailboxes.
 </Accordion>
 
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="No tools appear">
-    Confirm the selected product surfaces and granted permissions. Hosted connections show only tools allowed by the grant.
+  <Accordion title="Search returns no operations">
+    Confirm the selected product surfaces and granted permissions, or the team API key's permissions. `search` returns only operations the connection is allowed to use.
   </Accordion>
 
-  <Accordion title="Local server fails before starting">
-    Check the API key prefix. Management needs `smx_int_` or `smx_root_`; Sending accepts `smx_mbx_` or owner-approved Sending-resource `smx_agent_`; Mailbox accepts `smx_mbx_` or scoped `smx_agent_`.
-  </Accordion>
-
-  <Accordion title="HTTP server returns 401">
-    Send `Authorization: Bearer <QUBRICS_MCP_HTTP_BEARER_TOKEN>` to private HTTP, or complete OAuth for hosted MCP.
-  </Accordion>
-
-  <Accordion title="HTTP server returns 403 origin_forbidden">
-    Add the browser client's origin to `QUBRICS_MCP_ALLOWED_ORIGINS` for private HTTP.
-  </Accordion>
-
-  <Accordion title="Too many tools in one client">
-    Connect only the surfaces you need, or disable unused tools in the client.
+  <Accordion title="MCP returns 401">
+    Complete OAuth again, or check the team API key sent as `Authorization: Bearer smx_int_...`. Mailbox-only `smx_mbx_` keys cannot use `search` or `execute`.
   </Accordion>
 </AccordionGroup>
 
@@ -301,6 +218,6 @@ New mail webhook event data includes both `qubrics_message_id` and `sendmux_mess
     Install the CLI with Snap, Homebrew, or npm when you need terminal access.
   </Card>
   <Card title="API keys" icon="key" href="/account/api-keys">
-    Create scoped credentials for local MCP setups.
+    Create scoped team keys for clients that cannot use OAuth.
   </Card>
 </CardGroup>

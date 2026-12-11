@@ -144,7 +144,7 @@ An API command first uses `QUBRICS_ACCESS_TOKEN` when set. Supplying an API key 
 
 `--base-url` overrides the API base URL for one command. `QUBRICS_BASE_URL` overrides it for the current shell. A profile can also store a base URL override.
 
-See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained `SENDMUX_*` settings, webhook headers and MCP tool names.
+See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained `SENDMUX_*` settings and webhook headers.
 
 Before running the API call, the CLI checks that the key or profile matches the command surface. A management command fails early when it receives a mailbox-compatible key, and sending commands fail early when they receive an `smx_int_` or `smx_root_` key. Mailbox commands accept `smx_mbx_` keys and durable `smx_agent_` profiles. Management commands accept `smx_int_` and `smx_root_` keys. API permissions still apply, so a durable read token cannot send email before owner acceptance and approval.
 

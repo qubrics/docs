@@ -4,41 +4,38 @@ description: "Configure Qubrics MCP in GitHub Copilot coding agent."
 keywords: ["GitHub Copilot coding agent","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Private HTTP
+## API key
 
-<McpUpgradeSafety />
+GitHub Copilot coding agent does not support remote MCP servers that use OAuth. Connect it to the hosted endpoint with an API key instead.
 
-Start a local HTTP MCP server:
+<Steps>
+  <Step title="Store the key">
+    Add your API key as an Agents secret named `COPILOT_MCP_QUBRICS_API_KEY`. Only names that start with `COPILOT_MCP_` are available to the MCP configuration.
+  </Step>
+  <Step title="Add the configuration">
+    In the repository, open **Settings** > **Copilot** > **MCP servers**, add this JSON in the **MCP configuration** section, then click **Save MCP configuration**.
 
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-Use repository-level MCP settings with a private HTTPS endpoint that the cloud agent can reach. Store the bearer token as an Agents secret or variable whose name starts with `COPILOT_MCP_`.
-
-```json
-{
-  "mcpServers": {
-    "qubrics": {
-      "type": "http",
-      "url": "https://your-private-mcp.example.com/mcp",
-      "headers": {
-        "Authorization": "Bearer $COPILOT_MCP_QUBRICS_MCP_TOKEN"
-      },
-      "tools": ["*"]
+    ```json
+    {
+      "mcpServers": {
+        "qubrics": {
+          "type": "http",
+          "url": "https://mcp.qubrics.com/mcp",
+          "headers": {
+            "Authorization": "Bearer $COPILOT_MCP_QUBRICS_API_KEY"
+          },
+          "tools": ["*"]
+        }
+      }
     }
-  }
-}
-```
+    ```
+  </Step>
+</Steps>
 
-GitHub Copilot coding agent does not support remote MCP servers that require OAuth. Do not point it at the hosted Qubrics OAuth endpoint.
+Use an API key that starts with `smx_int_`. Older `smx_root_` keys also work. Mailbox-only `smx_mbx_` keys cannot run `search` or `execute`. The key's permissions and resources decide which operations the agent can run. See [API keys](/account/api-keys).
+
+See GitHub's <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/extend-coding-agent-with-mcp" rel="nofollow noopener noreferrer" target="_blank">coding agent MCP guide</a> for configuration keys and variable substitution.
+
+After you connect, the agent can use two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

@@ -4,52 +4,20 @@ description: "Configure Qubrics MCP in GitHub Copilot CLI."
 keywords: ["GitHub Copilot CLI","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## API key
 
-<McpUpgradeSafety />
-
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-```
-
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-```bash
-copilot mcp add qubrics-mailbox \
-  --env QUBRICS_API_KEY=smx_mbx_... \
-  -- qubrics-mcp-mailbox
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
+Add the hosted endpoint with an authorisation header:
 
 ```bash
 copilot mcp add --transport http \
-  --header "Authorization: Bearer local-mcp-token" \
-  qubrics-local http://127.0.0.1:8765/mcp
+  --header "Authorization: Bearer smx_int_..." \
+  qubrics https://mcp.qubrics.com/mcp
 ```
+
+Use an API key that starts with `smx_int_`. Older `smx_root_` keys also work. Mailbox-only `smx_mbx_` keys cannot run `search` or `execute`. The key's permissions and resources decide which operations the agent can run. See [API keys](/account/api-keys).
+
+See GitHub's <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers" rel="nofollow noopener noreferrer" target="_blank">Copilot CLI MCP guide</a> for the configuration file and other options.
+
+After you connect, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

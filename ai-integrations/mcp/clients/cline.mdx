@@ -4,72 +4,39 @@ description: "Configure Qubrics MCP in Cline."
 keywords: ["Cline","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## Hosted OAuth in the Cline CLI
 
-<McpUpgradeSafety />
-
-Install the local package once:
+Add the hosted endpoint:
 
 ```bash
-pip install --upgrade qubrics-mcp==3.0.1
+cline mcp add qubrics https://mcp.qubrics.com/mcp --transport http --yes
 ```
 
-Use a mailbox key for Mailbox or Sending:
+Run `cline mcp`, choose **Authorize OAuth** for the `qubrics` server, then complete the Qubrics authorisation flow in your browser.
 
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
+## API key in the Cline extension
 
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Add this through the Cline MCP settings JSON or `~/.cline/mcp.json`.
+Click the **MCP Servers** icon in the Cline panel, open the **Configure** tab, click **Configure MCP Servers**, and add this entry under `mcpServers`:
 
 ```json
 {
   "mcpServers": {
-    "qubrics-mailbox": {
-      "command": "qubrics-mcp-mailbox",
-      "env": {
-        "QUBRICS_API_KEY": "smx_mbx_..."
-      },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```json
-{
-  "mcpServers": {
-    "qubrics-local": {
-      "url": "http://127.0.0.1:8765/mcp",
+    "qubrics": {
+      "type": "streamableHttp",
+      "url": "https://mcp.qubrics.com/mcp",
       "headers": {
-        "Authorization": "Bearer local-mcp-token"
+        "Authorization": "Bearer smx_int_..."
       },
-      "disabled": false,
-      "autoApprove": []
+      "disabled": false
     }
   }
 }
 ```
+
+Use an API key that starts with `smx_int_`. Older `smx_root_` keys also work. Mailbox-only `smx_mbx_` keys cannot run `search` or `execute`. The key's permissions and resources decide which operations the agent can run. See [API keys](/account/api-keys).
+
+See Cline's <a href="https://docs.cline.bot/mcp/connecting-to-a-remote-server" rel="nofollow noopener noreferrer" target="_blank">remote server guide</a> for the settings file locations.
+
+After you connect, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

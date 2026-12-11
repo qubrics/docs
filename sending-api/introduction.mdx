@@ -23,12 +23,13 @@ The Qubrics Sending API lets you send emails programmatically through the manage
 All Sending API requests should be made to:
 
 ```
-https://smtp.qubrics.com/api/v1
+https://api.qubrics.com/v1
 ```
 
 <Note>
-  This is a different base URL from the [Management API](/api/introduction)
-  (`app.qubrics.com`).
+  The [Management API](/api/introduction) and Mailbox API use the same base
+  URL. The earlier `https://smtp.qubrics.com/api/v1` base URL still works with
+  the same paths.
 </Note>
 
 Use the Management API to manage the accounts that the Sending API can use: list accounts, add custom SMTP accounts, activate or deactivate accounts, test SMTP connections, read usage, and request limit reviews when eligible. See [Sending account management](/api/introduction#sending-account-management).
@@ -38,7 +39,7 @@ Use the Management API to manage the accounts that the Sending API can use: list
 Authenticate using an API key or [REST OAuth access token](/developer-tools/oauth) with the `email.send` permission. Pass it as a Bearer token in the `Authorization` header.
 
 ```bash
-curl -X POST https://smtp.qubrics.com/api/v1/emails/send \
+curl -X POST https://api.qubrics.com/v1/emails/send \
   -H "Authorization: Bearer smx_mbx_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{

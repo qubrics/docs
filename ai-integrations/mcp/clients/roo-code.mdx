@@ -4,73 +4,29 @@ description: "Configure Qubrics MCP in Roo Code."
 keywords: ["Roo Code","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## API key
 
-<McpUpgradeSafety />
-
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
-```
-
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Add this to the Roo MCP settings JSON.
+Open the Roo Code MCP settings view and click **Edit Global MCP** for `mcp_settings.json`, or **Edit Project MCP** for `.roo/mcp.json`. Add the hosted endpoint:
 
 ```json
 {
   "mcpServers": {
-    "qubrics-mailbox": {
-      "command": "qubrics-mcp-mailbox",
-      "env": {
-        "QUBRICS_API_KEY": "smx_mbx_..."
-      },
-      "disabled": false,
-      "alwaysAllow": []
-    }
-  }
-}
-```
-
-## Private HTTP
-
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```json
-{
-  "mcpServers": {
-    "qubrics-local": {
+    "qubrics": {
       "type": "streamable-http",
-      "url": "http://127.0.0.1:8765/mcp",
+      "url": "https://mcp.qubrics.com/mcp",
       "headers": {
-        "Authorization": "Bearer local-mcp-token"
+        "Authorization": "Bearer smx_int_..."
       },
-      "disabled": false,
-      "alwaysAllow": []
+      "disabled": false
     }
   }
 }
 ```
+
+Use an API key that starts with `smx_int_`. Older `smx_root_` keys also work. Mailbox-only `smx_mbx_` keys cannot run `search` or `execute`. The key's permissions and resources decide which operations the agent can run. See [API keys](/account/api-keys). Do not commit a key in `.roo/mcp.json`.
+
+See Roo Code's <a href="https://docs.roocode.com/features/mcp/using-mcp-in-roo" rel="nofollow noopener noreferrer" target="_blank">MCP guide</a> for more settings.
+
+After you connect, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

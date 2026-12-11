@@ -7,51 +7,43 @@ keywords:
     "Agent Development Kit",
     "McpToolset",
     "StreamableHTTPConnectionParams",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "Qubrics MCP",
   ]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-Use this page to give a <a href="https://google.github.io/adk-docs/" rel="nofollow noopener noreferrer" target="_blank">Google Agent Development Kit</a> agent a Qubrics mailbox. `McpToolset` retrieves MCP tools as ADK tools, and the framework loads and closes them around each agent invocation.
+Use this page to give a <a href="https://google.github.io/adk-docs/" rel="nofollow noopener noreferrer" target="_blank">Google Agent Development Kit</a> agent a Qubrics mailbox. `McpToolset` connects to hosted Qubrics MCP and gives the agent two tools: `search` finds the operation for a task, and `execute` runs it.
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 ## Requirements
 
 - Python 3.10 or newer.
 - `google-adk` installed.
-- A Qubrics key for the surface you are calling. Mailbox work needs an `smx_mbx_` key or a scoped `smx_agent_` token.
+- A Qubrics team API key (`smx_int_`, or an older `smx_root_` key). Its permissions and selected mailboxes decide what the agent can do. See [API keys](/account/api-keys).
 
 ## Install
 
-<McpUpgradeSafety />
-
 ```bash
 pip install google-adk
-pip install --upgrade qubrics-mcp==3.0.1
 ```
 
-## Connect over local stdio
+## Connect to hosted MCP
 
-The toolset launches the server and passes your key through the subprocess environment.
+`StreamableHTTPConnectionParams` connects over Streamable HTTP and sends its `headers` on every request.
 
 ```python agent.py
 import os
 
 from google.adk.agents import LlmAgent
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
-from mcp import StdioServerParameters
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 
 qubrics_toolset = McpToolset(
-    connection_params=StdioServerParameters(
-        command="qubrics-mcp-mailbox",
-        args=[],
-        env={"QUBRICS_API_KEY": os.environ["QUBRICS_MAILBOX_API_KEY"]},
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://mcp.qubrics.com/mcp",
+        headers={"Authorization": f"Bearer {os.environ['QUBRICS_API_KEY']}"},
     ),
 )
 
@@ -59,123 +51,66 @@ root_agent = LlmAgent(
     name="inbox_agent",
     instruction=(
         "You triage the mailbox you have been granted. "
-        "Search before you read, and quote the message you acted on."
+        "Use search to find the operation for a task, then execute to run it."
     ),
     tools=[qubrics_toolset],
 )
 ```
 
-Run more than one surface by switching to the `qubrics-mcp` entry point:
-
-```python
-connection_params=StdioServerParameters(
-    command="qubrics-mcp",
-    args=[],
-    env={
-        "QUBRICS_MCP_SURFACES": "mailbox,sending",
-        "QUBRICS_MAILBOX_API_KEY": os.environ["QUBRICS_MAILBOX_API_KEY"],
-        "QUBRICS_SENDING_API_KEY": os.environ["QUBRICS_SENDING_API_KEY"],
-    },
-)
-```
-
-## Connect over private HTTP
-
-Use this when the agent runs somewhere it cannot spawn a process. Start the server yourself:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Then connect with streamable HTTP connection parameters:
-
-```python
-import os
-
-from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
-
-qubrics_toolset = McpToolset(
-    connection_params=StreamableHTTPConnectionParams(
-        url="http://127.0.0.1:8765/mcp",
-        headers={
-            "Authorization": f"Bearer {os.environ['QUBRICS_MCP_HTTP_BEARER_TOKEN']}"
-        },
-    ),
-)
-```
+The agent calls `search` with a plain-words task, such as `list recent messages`, then calls `execute` with the returned operation ID, such as `mailboxListMessages`.
 
 ## Narrow what the agent can reach
 
-`tool_filter` limits the toolset to named tools. A triage agent that never sends is safer than one that could.
-
-```python
-qubrics_toolset = McpToolset(
-    connection_params=StdioServerParameters(
-        command="qubrics-mcp-mailbox",
-        args=[],
-        env={"QUBRICS_API_KEY": os.environ["QUBRICS_MAILBOX_API_KEY"]},
-    ),
-    tool_filter=[
-        "qubrics_mailbox_list_messages",
-        "qubrics_mailbox_search_message_snippets",
-        "qubrics_mailbox_get_message",
-    ],
-)
-```
-
-<Note>
-  Open your MCP tool listing after connecting to confirm the exact names your
-  key exposes. Tool names are generated from the current public API surfaces.
-</Note>
+Every operation runs with the key's permissions, so the key is the limit. Give it a key made from the **Read only** starting point, and `execute` refuses any operation outside its permissions. See [API keys](/account/api-keys).
 
 ## Give each user their own mailbox
 
-Mailbox-scoped keys are the isolation boundary. Build a toolset per tenant so the agent working one tenant structurally cannot read another tenant's mail.
+Use one key per tenant, with its resources set to that tenant's mailboxes. Build a toolset per tenant so the agent working one tenant cannot read another tenant's mail.
 
 ```python
-def toolset_for(mailbox_key: str) -> McpToolset:
+def toolset_for(tenant_key: str) -> McpToolset:
     return McpToolset(
-        connection_params=StdioServerParameters(
-            command="qubrics-mcp-mailbox",
-            args=[],
-            env={"QUBRICS_API_KEY": mailbox_key},
+        connection_params=StreamableHTTPConnectionParams(
+            url="https://mcp.qubrics.com/mcp",
+            headers={"Authorization": f"Bearer {tenant_key}"},
         ),
     )
 ```
 
-For a per-request key over private HTTP, supply `header_provider` instead. It runs at session creation and merges its headers into every tool call.
+To pick the key per request instead, supply `header_provider`. ADK calls it when it lists the tools and again for every tool call.
+
+```python
+qubrics_toolset = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(url="https://mcp.qubrics.com/mcp"),
+    header_provider=lambda ctx: {"Authorization": f"Bearer {ctx.state['qubrics_api_key']}"},
+)
+```
 
 ## Sending stays gated
 
-A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `email.send`. After a named human owner accepts the invite and approves sending, exchange the durable token for a one-hour Sending-resource token and pass that as `QUBRICS_SENDING_API_KEY`.
+Sending needs a key with the **Send email** permission. Keep sending on a separate agent and key when a human should review replies first.
 
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="The agent sees no tools">
-    Confirm the surfaces the server started with. `qubrics-mcp` requires
-    `QUBRICS_MCP_SURFACES`; the single-surface entry points do not. Check
-    `tool_filter` as well, since it hides everything it does not name.
+    Confirm the URL is `https://mcp.qubrics.com/mcp` and the `Authorization`
+    header carries `Bearer` followed by your key.
   </Accordion>
 
-  <Accordion title="The subprocess exits immediately">
-    Check the key prefix. Mailbox accepts `smx_mbx_` or a scoped `smx_agent_`,
-    Sending accepts a send-capable `smx_mbx_` or an owner-approved
-    Sending-resource `smx_agent_`, and Management requires `smx_int_` or `smx_root_`.
+  <Accordion title="The connection returns 401">
+    Use a team API key (`smx_int_` or `smx_root_`). Mailbox-only `smx_mbx_`
+    keys cannot call `search` or `execute`.
   </Accordion>
 
-  <Accordion title="A stdio server is refused when loaded from agent config">
-    ADK blocks stdio MCP servers declared in external agent configuration unless
-    you set `ADK_ALLOW_CONFIG_STDIO_MCP_SERVERS=1`. Define the toolset in code,
-    or opt in only for configurations you trust.
+  <Accordion title="Search returns no operations">
+    Check the key's permissions and resources. `search` returns only operations
+    the key is allowed to use.
   </Accordion>
 
-  <Accordion title="Private HTTP returns 401">
-    Send `Authorization: Bearer <QUBRICS_MCP_HTTP_BEARER_TOKEN>` through
-    `headers` or `header_provider`.
+  <Accordion title="Your key selects more than one mailbox">
+    Run `mailboxListGrantedMailboxes` with `execute` first. Pass the chosen
+    mailbox's `id` as `mailbox_id` to operations that act on one mailbox.
   </Accordion>
 </AccordionGroup>
 
@@ -186,7 +121,7 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
     Compare connections across frameworks.
   </Card>
   <Card title="MCP" icon="plug" href="/ai-integrations/mcp">
-    Review environment variables and tool discovery.
+    Review the hosted tools and their inputs.
   </Card>
   <Card title="A2A" icon="network" href="/ai-integrations/a2a">
     Reach Qubrics through an A2A agent endpoint.

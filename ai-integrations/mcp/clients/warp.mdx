@@ -4,71 +4,26 @@ description: "Configure Qubrics MCP in Warp local app."
 keywords: ["Warp local app","MCP client","Qubrics MCP","MCP setup"]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
 Use this page to connect Qubrics MCP to your AI client.
 
-## Local stdio
+## Hosted OAuth
 
-<McpUpgradeSafety />
+Use the hosted endpoint:
 
-Install the local package once:
-
-```bash
-pip install --upgrade qubrics-mcp==3.0.1
+```text
+https://mcp.qubrics.com/mcp
 ```
 
-Use a mailbox key for Mailbox or Sending:
-
-```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
-```
-
-Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
-
-```bash
-export QUBRICS_ROOT_KEY=smx_int_...
-```
-
-Paste this as an MCP server JSON snippet in **Settings** > **Agents** > **MCP servers**.
+Open **Settings** > **Agents** > **MCP servers**, click **+ Add**, and paste this configuration:
 
 ```json
 {
-  "mcpServers": {
-    "qubrics-mailbox": {
-      "command": "qubrics-mcp-mailbox",
-      "args": [],
-      "env": {
-        "QUBRICS_API_KEY": "smx_mbx_..."
-      }
-    }
+  "Qubrics": {
+    "url": "https://mcp.qubrics.com/mcp"
   }
 }
 ```
 
-## Private HTTP
+When the server starts without saved credentials, Warp opens the Qubrics authorisation flow in your browser. See Warp's <a href="https://docs.warp.dev/knowledge-and-collaboration/mcp" rel="nofollow noopener noreferrer" target="_blank">MCP guide</a> for other ways to open the MCP servers page.
 
-Start a local HTTP MCP server:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Use `http://127.0.0.1:8765/mcp` as the client URL.
-
-```json
-{
-  "mcpServers": {
-    "qubrics-local": {
-      "url": "http://127.0.0.1:8765/mcp",
-      "headers": {
-        "Authorization": "Bearer local-mcp-token"
-      }
-    }
-  }
-}
-```
-
-Warp cloud agents should use a reachable private HTTPS endpoint, not a loopback URL on your laptop.
+After you authorise the connection, the client lists two Qubrics tools, `search` and `execute`. Use `search` to find the operation for a task, then `execute` to run it with its ID. See [Hosted tools](/ai-integrations/mcp#hosted-tools).

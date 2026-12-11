@@ -7,45 +7,31 @@ keywords:
     "@mastra/mcp",
     "MCPClient",
     "Mastra agent email",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "Qubrics MCP",
   ]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-Use this page to connect a <a href="https://mastra.ai" rel="nofollow noopener noreferrer" target="_blank">Mastra</a> agent to Qubrics so it can read, search, and reply from a mailbox you grant it.
+Use this page to connect a <a href="https://mastra.ai" rel="nofollow noopener noreferrer" target="_blank">Mastra</a> agent to Qubrics so it can read, search, and reply from a mailbox you grant it. Hosted Qubrics MCP gives the agent two tools: `search` finds the operation for a task, and `execute` runs it.
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 ## Requirements
 
 - A Mastra project with `@mastra/core` and `@mastra/mcp` installed.
-- A Qubrics key for the surface you are calling. Mailbox work needs an `smx_mbx_` key or a scoped `smx_agent_` token.
-- Python available in the same runtime if you use the local stdio connection.
+- A Qubrics team API key (`smx_int_`, or an older `smx_root_` key). Its permissions and selected mailboxes decide what the agent can do. See [API keys](/account/api-keys).
 
 ## Install
 
-<McpUpgradeSafety />
-
-<CodeGroup>
-
-```bash Mastra
+```bash
 npm install @mastra/mcp
 ```
 
-```bash Qubrics MCP
-pip install --upgrade qubrics-mcp==3.0.1
-```
+## Connect to hosted MCP
 
-</CodeGroup>
-
-## Connect over local stdio
-
-Mastra launches the server as a child process and passes your key through the process environment.
+Point `MCPClient` at the hosted server and send your key on every request through `requestInit.headers`.
 
 ```typescript mcp/client.ts
 import { MCPClient } from "@mastra/mcp";
@@ -54,53 +40,10 @@ export const mcpClient = new MCPClient({
   id: "qubrics",
   servers: {
     qubrics: {
-      command: "qubrics-mcp-mailbox",
-      args: [],
-      env: {
-        QUBRICS_API_KEY: process.env.QUBRICS_MAILBOX_API_KEY!,
-      },
-    },
-  },
-});
-```
-
-Run more than one surface in a single server by using the `qubrics-mcp` entry point instead:
-
-```typescript
-qubrics: {
-  command: "qubrics-mcp",
-  args: [],
-  env: {
-    QUBRICS_MCP_SURFACES: "mailbox,sending",
-    QUBRICS_MAILBOX_API_KEY: process.env.QUBRICS_MAILBOX_API_KEY!,
-    QUBRICS_SENDING_API_KEY: process.env.QUBRICS_SENDING_API_KEY!,
-  },
-}
-```
-
-## Connect over private HTTP
-
-Use this when your Mastra service runs somewhere it cannot spawn a process. Start the server yourself:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Then point `MCPClient` at it and send the bearer token on every request:
-
-```typescript mcp/client.ts
-import { MCPClient } from "@mastra/mcp";
-
-export const mcpClient = new MCPClient({
-  id: "qubrics",
-  servers: {
-    qubrics: {
-      url: new URL("http://127.0.0.1:8765/mcp"),
+      url: new URL("https://mcp.qubrics.com/mcp"),
       requestInit: {
         headers: {
-          Authorization: `Bearer ${process.env.QUBRICS_MCP_HTTP_BEARER_TOKEN}`,
+          Authorization: `Bearer ${process.env.QUBRICS_API_KEY}`,
         },
       },
     },
@@ -121,12 +64,18 @@ export const inboxAgent = new Agent({
   name: "Inbox agent",
   instructions: `
     You triage the mailbox you have been granted.
-    Search before you read, and quote the message you acted on.
+    Use search to find the operation for a task, then execute to run it.
   `,
   model: "openai/gpt-4o",
   tools: await mcpClient.listTools(),
 });
 ```
+
+`listTools()` prefixes each tool with the server name, so the agent sees `qubrics_search` and `qubrics_execute`. The agent calls `qubrics_search` with a plain-words task, such as `list recent messages`, then calls `qubrics_execute` with the returned operation ID, such as `mailboxListMessages`.
+
+## Limit what the agent can do
+
+Every operation runs with the key's permissions, so the key is the limit. Give it a key made from the **Read only** starting point, and `execute` refuses any operation outside its permissions. See [API keys](/account/api-keys).
 
 ## Give each user their own mailbox
 
@@ -138,9 +87,10 @@ import { MCPClient } from "@mastra/mcp";
 const mcp = new MCPClient({
   servers: {
     qubrics: {
-      command: "qubrics-mcp-mailbox",
-      args: [],
-      env: { QUBRICS_API_KEY: tenantMailboxKey },
+      url: new URL("https://mcp.qubrics.com/mcp"),
+      requestInit: {
+        headers: { Authorization: `Bearer ${tenantKey}` },
+      },
     },
   },
 });
@@ -151,37 +101,35 @@ const response = await inboxAgent.stream("What needs a reply today?", {
 ```
 
 <Note>
-  A mailbox-scoped key is the isolation boundary. An agent holding one
-  structurally cannot read another tenant's mail, so provision a key per
-  mailbox rather than sharing one across tenants.
+  Use one key per tenant, with its resources set to that tenant's mailboxes. An
+  agent holding it cannot read another tenant's mail.
 </Note>
 
 ## Sending stays gated
 
-A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `email.send`. After a named human owner accepts the invite and approves sending, exchange the durable token for a one-hour Sending-resource token and pass that as `QUBRICS_SENDING_API_KEY`.
+Sending needs a key with the **Send email** permission. Keep sending on a separate agent and key when a human should review replies first.
 
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="No tools appear on the agent">
-    Confirm the surfaces the server started with. `qubrics-mcp` requires
-    `QUBRICS_MCP_SURFACES`; the single-surface entry points do not.
+    Confirm the URL is `https://mcp.qubrics.com/mcp` and the `Authorization`
+    header carries `Bearer` followed by your key.
   </Accordion>
 
-  <Accordion title="The server exits before Mastra connects">
-    Check the key prefix. Mailbox accepts `smx_mbx_` or a scoped `smx_agent_`,
-    Sending accepts a send-capable `smx_mbx_` or an owner-approved
-    Sending-resource `smx_agent_`, and Management requires `smx_int_` or `smx_root_`.
+  <Accordion title="The connection returns 401">
+    Use a team API key (`smx_int_` or `smx_root_`). Mailbox-only `smx_mbx_`
+    keys cannot call `search` or `execute`.
   </Accordion>
 
-  <Accordion title="Private HTTP returns 401">
-    Send `Authorization: Bearer <QUBRICS_MCP_HTTP_BEARER_TOKEN>` on every
-    request through `requestInit.headers`.
+  <Accordion title="Search returns no operations">
+    Check the key's permissions and resources. `search` returns only operations
+    the key is allowed to use.
   </Accordion>
 
-  <Accordion title="You granted more than one mailbox">
-    Start the workflow with `qubrics_mailbox_list_granted_mailboxes` and pass the
-    returned `mailbox_id` to tools that act on one mailbox.
+  <Accordion title="Your key selects more than one mailbox">
+    Run `mailboxListGrantedMailboxes` with `execute` first. Pass the chosen
+    mailbox's `id` as `mailbox_id` to operations that act on one mailbox.
   </Accordion>
 </AccordionGroup>
 
@@ -192,7 +140,7 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
     Compare connections across frameworks.
   </Card>
   <Card title="MCP" icon="plug" href="/ai-integrations/mcp">
-    Review environment variables and tool discovery.
+    Review the hosted tools and their inputs.
   </Card>
   <Card title="Mailbox API guides" icon="inbox" href="/developer-tools/mailbox-api/targeting-and-capabilities">
     Understand targeting, search, threads, and sync.

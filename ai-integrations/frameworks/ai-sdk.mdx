@@ -7,53 +7,31 @@ keywords:
     "@ai-sdk/mcp",
     "createMCPClient",
     "generateText",
-    "sendmux-mcp",
-    "qubrics-mcp",
+    "Qubrics MCP",
   ]
 ---
 
-import McpUpgradeSafety from "/snippets/mcp-upgrade-safety.mdx";
-
-Use this page to connect the <a href="https://ai-sdk.dev" rel="nofollow noopener noreferrer" target="_blank">AI SDK</a> to Qubrics. `createMCPClient` converts MCP tools into AI SDK tools, so they drop straight into `generateText` or `streamText`.
+Use this page to connect the <a href="https://ai-sdk.dev" rel="nofollow noopener noreferrer" target="_blank">AI SDK</a> to Qubrics. `createMCPClient` converts MCP tools into AI SDK tools, so they drop straight into `generateText` or `streamText`. Hosted Qubrics MCP gives the model two tools: `search` finds the operation for a task, and `execute` runs it.
 
 <Warning>
-  Replace placeholder keys and tokens before running any snippet. Do not commit
-  `smx_int_`, `smx_root_`, `smx_mbx_`, or private HTTP bearer tokens to version control.
+  Replace placeholder keys before running any snippet. Do not commit `smx_int_`
+  or `smx_root_` keys to version control.
 </Warning>
 
 ## Requirements
 
 - A project with `ai` and `@ai-sdk/mcp` installed.
-- A Qubrics key for the surface you are calling. Mailbox work needs an `smx_mbx_` key or a scoped `smx_agent_` token.
-- Python available in the same runtime if you use the local stdio connection.
+- A Qubrics team API key (`smx_int_`, or an older `smx_root_` key). Its permissions and selected mailboxes decide what the agent can do. See [API keys](/account/api-keys).
 
 ## Install
 
-<McpUpgradeSafety />
-
-<CodeGroup>
-
-```bash AI SDK
+```bash
 npm install ai @ai-sdk/mcp
 ```
 
-```bash Qubrics MCP
-pip install --upgrade qubrics-mcp==3.0.1
-```
+## Connect to hosted MCP
 
-</CodeGroup>
-
-## Connect over private HTTP
-
-HTTP is the better fit for most AI SDK deployments, because serverless and edge runtimes usually cannot spawn a process. Start the server where your key can live:
-
-```bash
-QUBRICS_API_KEY=smx_mbx_... \
-QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
-qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
-```
-
-Then connect and send the bearer token on every request:
+The HTTP transport suits serverless and edge runtimes. Send your key in the transport `headers`.
 
 ```typescript
 import { createMCPClient } from "@ai-sdk/mcp";
@@ -61,28 +39,11 @@ import { createMCPClient } from "@ai-sdk/mcp";
 const mcpClient = await createMCPClient({
   transport: {
     type: "http",
-    url: "http://127.0.0.1:8765/mcp",
+    url: "https://mcp.qubrics.com/mcp",
     headers: {
-      Authorization: `Bearer ${process.env.QUBRICS_MCP_HTTP_BEARER_TOKEN}`,
+      Authorization: `Bearer ${process.env.QUBRICS_API_KEY}`,
     },
   },
-});
-```
-
-## Connect over local stdio
-
-Use this when your process can launch the server itself.
-
-```typescript
-import { createMCPClient } from "@ai-sdk/mcp";
-import { Experimental_StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
-
-const mcpClient = await createMCPClient({
-  transport: new Experimental_StdioMCPTransport({
-    command: "qubrics-mcp-mailbox",
-    args: [],
-    env: { QUBRICS_API_KEY: process.env.QUBRICS_MAILBOX_API_KEY! },
-  }),
 });
 ```
 
@@ -100,9 +61,9 @@ try {
   mcpClient = await createMCPClient({
     transport: {
       type: "http",
-      url: "http://127.0.0.1:8765/mcp",
+      url: "https://mcp.qubrics.com/mcp",
       headers: {
-        Authorization: `Bearer ${process.env.QUBRICS_MCP_HTTP_BEARER_TOKEN}`,
+        Authorization: `Bearer ${process.env.QUBRICS_API_KEY}`,
       },
     },
   });
@@ -114,7 +75,7 @@ try {
     tools,
     stopWhen: isStepCount(5),
     system:
-      "You triage the mailbox you have been granted. Search before you read, and quote the message you acted on.",
+      "You triage the mailbox you have been granted. Use search to find the operation for a task, then execute to run it.",
     prompt: "What arrived overnight that needs a reply?",
   });
 
@@ -123,6 +84,8 @@ try {
   await mcpClient?.close();
 }
 ```
+
+The model calls `search` with a plain-words task, such as `list recent messages`, then calls `execute` with the returned operation ID, such as `mailboxListMessages`.
 
 When you stream, close the client in `onEnd` so the connection does not outlive the response:
 
@@ -143,29 +106,34 @@ const result = await streamText({
   others, when you connect more than one MCP server.
 </Note>
 
+## Limit what the agent can do
+
+Every operation runs with the key's permissions, so the key is the limit. Give it a key made from the **Read only** starting point, and `execute` refuses any operation outside its permissions. See [API keys](/account/api-keys).
+
 ## Give each user their own mailbox
 
-Mailbox-scoped keys are the isolation boundary. Create the client per request with that tenant's key so the agent working one tenant structurally cannot read another tenant's mail. Close it when the request ends.
+Use one key per tenant, with its resources set to that tenant's mailboxes. Create the client per request with that tenant's key so the agent working one tenant cannot read another tenant's mail. Close it when the request ends.
 
 ## Sending stays gated
 
-A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `email.send`. After a named human owner accepts the invite and approves sending, exchange the durable token for a one-hour Sending-resource token and start the server with it as `QUBRICS_SENDING_API_KEY`.
+Sending needs a key with the **Send email** permission. Keep sending on a separate agent and key when a human should review replies first.
 
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="tools() returns nothing">
-    Confirm the surfaces the server started with. `qubrics-mcp` requires
-    `QUBRICS_MCP_SURFACES`; the single-surface entry points do not.
+    Confirm the URL is `https://mcp.qubrics.com/mcp` and the `Authorization`
+    header carries `Bearer` followed by your key.
   </Accordion>
 
   <Accordion title="The HTTP transport returns 401">
-    Send `Authorization: Bearer <QUBRICS_MCP_HTTP_BEARER_TOKEN>` in the
-    transport `headers`.
+    Use a team API key (`smx_int_` or `smx_root_`). Mailbox-only `smx_mbx_`
+    keys cannot call `search` or `execute`.
   </Accordion>
 
-  <Accordion title="The HTTP transport returns 403 origin_forbidden">
-    Add the calling origin to `QUBRICS_MCP_ALLOWED_ORIGINS` on the server.
+  <Accordion title="Your key selects more than one mailbox">
+    Run `mailboxListGrantedMailboxes` with `execute` first. Pass the chosen
+    mailbox's `id` as `mailbox_id` to operations that act on one mailbox.
   </Accordion>
 
   <Accordion title="Connections build up under load">
@@ -181,7 +149,7 @@ A durable `smx_agent_` token includes `mailbox.read` and `email.receive`, not `e
     Compare connections across frameworks.
   </Card>
   <Card title="MCP" icon="plug" href="/ai-integrations/mcp">
-    Review environment variables and tool discovery.
+    Review the hosted tools and their inputs.
   </Card>
   <Card title="Mailbox API guides" icon="inbox" href="/developer-tools/mailbox-api/threads">
     Work with threads and conversation state.

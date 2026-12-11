@@ -10,21 +10,6 @@ runs:
         node-version: 22.23.4
         cache: npm
 
-    - name: Read MCP SDK pin
-      id: mcp-sdk
-      shell: bash
-      run: |
-        commit="$(node scripts/read-mcp-docs-sdk-pin.mjs)"
-        printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
-
-    - name: Checkout pinned MCP SDK source
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      with:
-        persist-credentials: false
-        repository: qubrics/qubrics-sdk
-        ref: ${{ steps.mcp-sdk.outputs.commit }}
-        path: .tmp/mcp-docs-sdk
-
     - name: Checkout approved Skills main
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       with:
@@ -51,14 +36,11 @@ runs:
       shell: bash
       run: npm test
       env:
-        SENDMUX_SDK_CHECKOUT: .tmp/mcp-docs-sdk
         SENDMUX_SKILLS_ROOT: .tmp/skills-main
 
-    - name: MCP docs contract drift
+    - name: MCP docs contract
       shell: bash
       run: npm run mcp-docs:check
-      env:
-        SENDMUX_SDK_CHECKOUT: .tmp/mcp-docs-sdk
 
     - name: External link safety
       shell: bash
