@@ -4,6 +4,15 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Auto top-up now works for teams from before usage-based pricing" }}>
+  ## Bug fixes
+
+If your team was created before usage-based pricing started on 9 December 2026, you can now turn on auto top-up from **Billing**. It used to be refused with a message about the old Pro plan.
+
+You can request a higher limit by API with `POST /limits/{resource_type}/request-increase`, now listed under **Billing** in the Management API reference. When a send is refused because your balance has run out, the error now reads "Your team's balance is too low to send. Add credit to keep sending."
+
+</Update>
+
 <Update label="11 December 2026" tags={["Improvements"]} rss={{ title: "The sidebar now shows when your team is suspended" }}>
   ## Improvements
 

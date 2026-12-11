@@ -455,6 +455,245 @@
               "status": "Forbidden"
             }
           ]
+        },
+        {
+          "event": [],
+          "name": "Request a resource limit increase",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "description": {
+              "content": "Asks for more room on one resource type, such as `mailboxes` or `webhooks`. Limits rise automatically as usage nears them. Use this to get more ahead of time. Requires the create scope for that resource.",
+              "type": "text/plain"
+            },
+            "header": [
+              {
+                "description": "",
+                "disabled": true,
+                "key": "Idempotency-Key",
+                "value": "<string>"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "name": "Request a resource limit increase",
+            "url": {
+              "host": [
+                "{{management_base_url}}"
+              ],
+              "path": [
+                "limits",
+                ":resource_type",
+                "request-increase"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "description": "(Required) ",
+                  "disabled": false,
+                  "key": "resource_type",
+                  "type": "any",
+                  "value": "<string>"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 200,
+              "cookie": [],
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Request submitted",
+              "status": "OK"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 403,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "Seconds to wait before retrying.",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
+                },
+                {
+                  "description": "Requests allowed in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Limit",
+                  "value": "600"
+                },
+                {
+                  "description": "Requests left in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Remaining",
+                  "value": "0"
+                },
+                {
+                  "description": "Unix time, in seconds, when the rate-limit window resets.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Reset",
+                  "value": "1767225600"
+                },
+                {
+                  "description": "Request ID. Matches `meta.request_id`.",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Error response.",
+              "status": "Forbidden"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 404,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "Seconds to wait before retrying.",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
+                },
+                {
+                  "description": "Requests allowed in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Limit",
+                  "value": "600"
+                },
+                {
+                  "description": "Requests left in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Remaining",
+                  "value": "0"
+                },
+                {
+                  "description": "Unix time, in seconds, when the rate-limit window resets.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Reset",
+                  "value": "1767225600"
+                },
+                {
+                  "description": "Request ID. Matches `meta.request_id`.",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Error response.",
+              "status": "Not Found"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 409,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "Seconds to wait before retrying.",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
+                },
+                {
+                  "description": "Requests allowed in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Limit",
+                  "value": "600"
+                },
+                {
+                  "description": "Requests left in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Remaining",
+                  "value": "0"
+                },
+                {
+                  "description": "Unix time, in seconds, when the rate-limit window resets.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Reset",
+                  "value": "1767225600"
+                },
+                {
+                  "description": "Request ID. Matches `meta.request_id`.",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Error response.",
+              "status": "Conflict"
+            },
+            {
+              "_postman_previewlanguage": "json",
+              "body": "",
+              "code": 422,
+              "cookie": [],
+              "header": [
+                {
+                  "description": "Seconds to wait before retrying.",
+                  "disabled": true,
+                  "key": "Retry-After",
+                  "value": "30"
+                },
+                {
+                  "description": "Requests allowed in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Limit",
+                  "value": "600"
+                },
+                {
+                  "description": "Requests left in the current rate-limit window.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Remaining",
+                  "value": "0"
+                },
+                {
+                  "description": "Unix time, in seconds, when the rate-limit window resets.",
+                  "disabled": true,
+                  "key": "X-RateLimit-Reset",
+                  "value": "1767225600"
+                },
+                {
+                  "description": "Request ID. Matches `meta.request_id`.",
+                  "disabled": true,
+                  "key": "X-Request-Id",
+                  "value": "string"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "name": "Error response.",
+              "status": "Unprocessable Entity (WebDAV) (RFC 4918)"
+            }
+          ]
         }
       ],
       "name": "Billing"
