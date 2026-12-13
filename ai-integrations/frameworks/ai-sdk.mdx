@@ -48,7 +48,7 @@ pip install --upgrade qubrics-mcp==3.0.1
 HTTP is the better fit for most AI SDK deployments, because serverless and edge runtimes usually cannot spawn a process. Start the server where your key can live:
 
 ```bash
-QUBRICS_API_KEY=smx_mbx_... \
+QUBRICS_API_KEY=smx_int_... \
 QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
 qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
 ```

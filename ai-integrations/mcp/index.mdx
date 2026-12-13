@@ -164,18 +164,18 @@ pip install --upgrade qubrics-mcp==3.0.1
 Run one surface:
 
 ```bash
-QUBRICS_API_KEY=smx_mbx_... qubrics-mcp-mailbox
+QUBRICS_API_KEY=smx_int_... qubrics-mcp-mailbox
 QUBRICS_API_KEY=smx_int_... qubrics-mcp-management
-QUBRICS_API_KEY=smx_mbx_... qubrics-mcp-sending
+QUBRICS_API_KEY=smx_int_... qubrics-mcp-sending
 ```
 
 Run all product surfaces:
 
 ```bash
 QUBRICS_MCP_SURFACES=mailbox,management,sending \
-QUBRICS_MAILBOX_API_KEY=smx_mbx_... \
+QUBRICS_MAILBOX_API_KEY=smx_int_... \
 QUBRICS_MANAGEMENT_API_KEY=smx_int_... \
-QUBRICS_SENDING_API_KEY=smx_mbx_... \
+QUBRICS_SENDING_API_KEY=smx_int_... \
 qubrics-mcp
 ```
 
@@ -186,7 +186,7 @@ The server validates key prefixes before starting. Management requires `smx_int_
 HTTP mode is useful when your MCP client connects to a server URL but you still want to run the package yourself.
 
 ```bash
-QUBRICS_API_KEY=smx_mbx_... \
+QUBRICS_API_KEY=smx_int_... \
 QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
 qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
 ```

@@ -41,10 +41,10 @@ Install the local package once:
 pip install --upgrade qubrics-mcp==3.0.1
 ```
 
-Use a mailbox key for Mailbox or Sending:
+Use an API key with Mailbox or Sending permissions:
 
 ```bash
-export QUBRICS_MBX_KEY=smx_mbx_...
+export QUBRICS_MBX_KEY=smx_int_...
 ```
 
 Use a team key for Management. New keys start with `smx_int_`; older `smx_root_` keys also work:
@@ -74,7 +74,7 @@ Add this to Gemini CLI `settings.json`.
 Start a local HTTP MCP server:
 
 ```bash
-QUBRICS_API_KEY=smx_mbx_... \
+QUBRICS_API_KEY=smx_int_... \
 QUBRICS_MCP_HTTP_BEARER_TOKEN=local-mcp-token \
 qubrics-mcp-mailbox --transport http --host 127.0.0.1 --port 8765
 ```
