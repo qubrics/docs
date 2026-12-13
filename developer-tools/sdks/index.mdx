@@ -23,9 +23,10 @@ Use an umbrella package when one application needs more than one API surface. Us
 
 <Info>
   Create the credential in Qubrics before you install a package. Sending
-  clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
-  `smx_mbx_` keys or scoped `smx_agent_` tokens. Management clients use
-  team-scoped `smx_int_` or `smx_root_` keys.
+  clients accept an `smx_int_` key, a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
+  `smx_int_` keys, `smx_mbx_` keys or scoped `smx_agent_` tokens. Management clients use
+  team-scoped `smx_int_` or `smx_root_` keys. The PHP SDK does not yet accept
+  `smx_int_` keys; see the [PHP SDK](/developer-tools/sdks/php) page.
 </Info>
 
 TypeScript, Python, Go, PHP, Ruby, and Rust clients also accept [REST OAuth tokens and token providers](/developer-tools/oauth). Use the token option documented for your language; API-key prefix requirements apply to API-key configuration.
