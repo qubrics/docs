@@ -76,7 +76,7 @@ export async function verifyQubricsWebhook(request, secret) {
 
 ## Verify with a Standard Webhooks library
 
-A [Standard Webhooks](https://www.standardwebhooks.com/) library can verify a delivery. `webhook-id` is the event ID. `webhook-signature` is `v1,<base64 HMAC-SHA256>` of `<webhook-id>.<webhook-timestamp>.<raw body>`, keyed with the bytes your `whsec_` secret encodes.
+A <a href="https://www.standardwebhooks.com/" rel="nofollow noopener noreferrer" target="_blank">Standard Webhooks</a> library can verify a delivery. `webhook-id` is the event ID. `webhook-signature` is `v1,<base64 HMAC-SHA256>` of `<webhook-id>.<webhook-timestamp>.<raw body>`, keyed with the bytes your `whsec_` secret encodes.
 
 Your secret uses unpadded URL-safe base64 after `whsec_`. Libraries expect standard base64, so convert it first:
 

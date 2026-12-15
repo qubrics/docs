@@ -243,7 +243,7 @@ Each Qubrics request header has a retained header with the same value. Requests 
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
 
-Webhook deliveries no longer send `X-Sendmux-*` headers. Read the `X-Qubrics-*` headers, or verify with the [Standard Webhooks](/webhooks/verify-signatures) headers.
+Webhook deliveries no longer send `X-Sendmux-Signature` or the other retained webhook headers. Read the `X-Qubrics-*` headers, or verify with the [Standard Webhooks](/webhooks/verify-signatures) headers.
 
 MCP tools add `qubrics_` before their existing names, so `qubrics_mailbox_list_granted_mailboxes` and `mailbox_list_granted_mailboxes` call the same handler and return the same result, as do the corresponding `management_*` and `sending_*` tool names.
 
