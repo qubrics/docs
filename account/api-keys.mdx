@@ -140,10 +140,10 @@ The Management API can create, list, read, update and revoke keys. See the **API
 A key can never give another key more than it holds: no wider scopes, no other resources, no later expiry, and no higher spend limit. A key with a spend limit cannot create a key without one. A key cannot raise its own access. A key you create keeps working if the key that created it is revoked.
 
 <Note>
-  The Qubrics SDK Mailbox and Sending clients, and the CLI's mailbox and
-  sending commands, currently accept only `smx_mbx_` keys and agent tokens. Use
-  an `smx_int_` key with the Management clients or call the Mailbox and
-  Sending APIs directly.
+  The Qubrics SDK clients, CLI commands and local MCP server accept an
+  `smx_int_` key on every API surface, except the PHP SDK, which does not yet
+  accept `smx_int_` keys. The key's permissions and resources still decide
+  which calls succeed.
 </Note>
 
 ## Connected apps

@@ -23,9 +23,10 @@ Use an umbrella package when one application needs more than one API surface. Us
 
 <Info>
   Create the credential in Qubrics before you install a package. Sending
-  clients accept a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
-  `smx_mbx_` keys or scoped `smx_agent_` tokens. Management clients use
-  team-scoped `smx_int_` or `smx_root_` keys.
+  clients accept an `smx_int_` key, a send-capable `smx_mbx_` key or owner-approved Sending-resource `smx_agent_` token. Mailbox clients accept
+  `smx_int_` keys, `smx_mbx_` keys or scoped `smx_agent_` tokens. Management clients use
+  team-scoped `smx_int_` or `smx_root_` keys. The PHP SDK does not yet accept
+  `smx_int_` keys; see the [PHP SDK](/developer-tools/sdks/php) page.
 </Info>
 
 TypeScript, Python, Go, PHP, Ruby, and Rust clients also accept [REST OAuth tokens and token providers](/developer-tools/oauth). Use the token option documented for your language; API-key prefix requirements apply to API-key configuration.
@@ -34,8 +35,8 @@ TypeScript, Python, Go, PHP, Ruby, and Rust clients also accept [REST OAuth toke
 
 | Surface | Use it for | API key |
 | --- | --- | --- |
-| Sending | Send single or batch emails. | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
-| Mailbox | Read, search, and organise mailbox data. Mailbox keys can also send from the mailbox. | `smx_mbx_` or scoped `smx_agent_` |
+| Sending | Send single or batch emails. | `smx_int_` or `smx_mbx_` with `email.send`, or owner-approved `smx_agent_` |
+| Mailbox | Read, search, and organise mailbox data. | `smx_int_`, `smx_mbx_` or scoped `smx_agent_` |
 | Management | Manage team resources such as domains, sending accounts, mailboxes, webhooks, logs, metrics, and billing data. | `smx_int_` or `smx_root_` |
 
 <Note>
@@ -50,7 +51,7 @@ TypeScript, Python, Go, PHP, Ruby, and Rust clients also accept [REST OAuth toke
 | --- | --- | --- |
 | TypeScript | `@qubrics/sdk` | `@qubrics/sending`, `@qubrics/mailbox`, `@qubrics/management` |
 | Python | `qubrics-sdk` | `qubrics-sending`, `qubrics-mailbox`, `qubrics-management` |
-| Go | `qubrics.com/go/v4` | `sending`, `mailbox`, `management`, and `sdk` subpackages |
+| Go | `qubrics.com/go/v5` | `sending`, `mailbox`, `management`, and `sdk` subpackages |
 | PHP | `qubrics/sdk` | `qubrics/sending`, `qubrics/mailbox`, `qubrics/management` |
 | Ruby | `qubrics-sdk` | `qubrics-sending`, `qubrics-mailbox`, `qubrics-management` |
 | Rust | `qubrics` | `sending`, `mailbox`, and `management` modules inside the `qubrics` crate |

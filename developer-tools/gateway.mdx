@@ -78,7 +78,9 @@ curl https://api.qubrics.com/v1/account/set-supplier-order \
   -d '{"endpoint_id":"enrichment.validate_email","supplier_order":["<supplier-id>"]}'
 ```
 
-The order is the complete failover chain. A supplier you leave out is never used. The endpoint must support every supplier in the submitted order.
+The order holds one or two supplier IDs: your primary supplier, then an optional fallback. Calls try your primary first. If it is down, the call moves to your fallback and you pay the price of the supplier that answers. With no fallback, the call fails at $0. A supplier you leave out is never used, and the endpoint must support every supplier in the order.
+
+You can also set the order under **Providers** in your team's Qubrics dashboard. The page calls suppliers providers and lists every endpoint with its price. It saves with the same rules as the API. Owners, Admins and Developers can use it.
 
 ## Read usage
 

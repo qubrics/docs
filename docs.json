@@ -335,7 +335,8 @@
             "pages": [
               "GET /billing/balance",
               "GET /billing/summary",
-              "GET /billing/transactions"
+              "GET /billing/transactions",
+              "POST /limits/{resource_type}/request-increase"
             ]
           },
           {

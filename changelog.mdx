@@ -4,6 +4,64 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="14 December 2026" tags={["New features"]} rss={{ title: "Providers in the dashboard" }}>
+  ## Providers page
+
+You can now pick which provider answers your calls to a Qubrics endpoint, and name a fallback for when that provider is down. Set both under **Providers** in your team's dashboard.
+
+Email validation has two providers today. Choose one for its **Primary** slot and, if you want one, a second for its **Fallback** slot. Calls go to your primary first and move to your fallback if the primary is down, and you pay the price of the provider that answers. With **No fallback**, a call fails at $0 when the primary is down.
+
+The page lists every other endpoint with its price too. Free endpoints show **Included**. Email sends start at \$0.0006 per accepted recipient. Save a single endpoint or all your changes at once, and use **Restore default providers** to reset every custom order after you confirm.
+
+Owners, Admins and Developers can use the page. To set the order from code, send one or two supplier IDs to [Set supplier order](/developer-tools/gateway#set-supplier-order). The API calls providers suppliers. Both save with the same rules.
+
+</Update>
+
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Mailbox sends with an invalid attachment type now fail straight away" }}>
+  ## Bug fixes
+
+Sending through the Mailbox API used to reject an attachment `content_type` only when it held a line break. Other bad values got through. A value like `text/plain; charset=utf-8` carries a parameter, so we stored the message and then couldn't finish processing it, which meant it never went out while the send call kept returning an error however often you retried.
+
+Each [attachment](/sending/attachments) `content_type` now has to be a bare `type/subtype` value, such as `text/plain` or `application/pdf`. Anything else returns `422 validation_error` with `param` set to `attachments` the moment you send, so you can fix the value and try again. Messages already stuck are marked as failed on their next processing attempt. Resend them with a corrected `content_type`.
+
+</Update>
+
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Sending errors no longer tell you to upgrade to Pro" }}>
+  ## Bug fixes
+
+Some SMTP and Sending API errors still told you to "Upgrade to Pro to continue", but there is no Pro plan to upgrade to. They now say what to do instead:
+
+- When your team reaches its [daily sending limit](/account/billing#unfunded-sending-limit), the error reads "Daily sending limit reached. Top up your balance to lift this limit." Your first card-funded top-up lifts the limit.
+- When a send is refused because your balance has run out, the error reads "Your team's balance is too low to send. Add credit to keep sending."
+- When your team's billing status blocks sending, the error reads "Sending is unavailable for this team. Review its billing status to continue."
+
+The error codes and HTTP status codes are unchanged.
+
+</Update>
+
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Auto top-up now works for teams from before usage-based pricing" }}>
+  ## Bug fixes
+
+If your team was created before usage-based pricing started on 9 December 2026, you can now turn on auto top-up from **Billing**. It used to be refused with a message about the old Pro plan.
+
+You can request a higher limit by API with `POST /limits/{resource_type}/request-increase`, now listed under **Billing** in the Management API reference. [Team limits](/account/team-limits) explains when to use it. When a send is refused because your balance has run out, the error now reads "Your team's balance is too low to send. Add credit to keep sending."
+
+</Update>
+
+<Update label="11 December 2026" tags={["Improvements"]} rss={{ title: "The sidebar now shows when your team is suspended" }}>
+  ## Improvements
+
+Your sidebar now tells you when your team is suspended at a [\$0 balance](/account/billing#balance). The team switcher shows **Suspended** in red where your role used to be. Your sidebar balance turns red too. Hover over the team switcher, or move to it with Tab, and a card opens with your balance and a **Top up** button that takes you to Billing. No Billing access? The card asks you to have a team owner top up instead. Once a top-up takes your balance above \$0, the **Suspended** label and the red balance clear without a page reload.
+
+</Update>
+
+<Update label="11 December 2026" tags={["Bug fixes"]} rss={{ title: "Resource limits now rise automatically for teams from before usage-based pricing" }}>
+  ## Bug fixes
+
+If your team was created before usage-based pricing started on 9 December 2026, its limits stayed at the old Free levels, such as 2 mailboxes, and going higher meant selecting **Request increase** and waiting for Qubrics review. That's fixed. Your limits now rise automatically as you grow. A sudden burst of new agent mailboxes or connected email accounts can still be held for review. [Team limits](/account/team-limits) explains how raises work and when to select **Request increase**.
+
+</Update>
+
 <Update label="10 December 2026" tags={["New features"]} rss={{ title: "One kind of API key, set by what it can do" }}>
   ## One kind of API key
 
