@@ -1,10 +1,10 @@
 ---
 title: "Verify webhook signatures"
 description: "Verify the HMAC-SHA256 signature on every Qubrics webhook delivery."
-keywords: ["signature verification", "HMAC", "SHA-256", "webhook security"]
+keywords: ["signature verification", "HMAC", "SHA-256", "webhook security", "Standard Webhooks"]
 ---
 
-Every webhook POST includes `X-Qubrics-Signature-V2: v1=<hex>` and `X-Qubrics-Timestamp: <Unix seconds>`. Verify the signature and timestamp before processing the event. The legacy `X-Qubrics-Signature: sha256=<hex>` header remains available.
+Every webhook POST carries three signatures made from the same secret. Verify one: use either the Standard Webhooks headers `webhook-id`, `webhook-timestamp` and `webhook-signature`, or `X-Qubrics-Signature-V2: v1=<hex>` with `X-Qubrics-Timestamp: <Unix seconds>`. Check the timestamp as well, before you process the event. The legacy `X-Qubrics-Signature: sha256=<hex>` header remains available.
 
 ## What to sign
 
@@ -73,6 +73,27 @@ export async function verifyQubricsWebhook(request, secret) {
   }
 }
 ```
+
+## Verify with a Standard Webhooks library
+
+A [Standard Webhooks](https://www.standardwebhooks.com/) library can verify a delivery. `webhook-id` is the event ID. `webhook-signature` is `v1,<base64 HMAC-SHA256>` of `<webhook-id>.<webhook-timestamp>.<raw body>`, keyed with the bytes your `whsec_` secret encodes.
+
+Your secret uses unpadded URL-safe base64 after `whsec_`. Libraries expect standard base64, so convert it first:
+
+```js
+import { Webhook } from "standardwebhooks";
+
+function standardSecret(secret) {
+  const key = secret.slice("whsec_".length).replace(/-/g, "+").replace(/_/g, "/");
+  return `whsec_${key.padEnd(Math.ceil(key.length / 4) * 4, "=")}`;
+}
+
+const webhook = new Webhook(standardSecret(process.env.QUBRICS_WEBHOOK_SECRET));
+// Throws when the signature or timestamp is invalid.
+const event = webhook.verify(rawBody, Object.fromEntries(request.headers));
+```
+
+Pass the raw body string, not parsed JSON. The signature covers the exact bytes Qubrics sent.
 
 ## Common mistakes
 
