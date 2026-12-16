@@ -64,7 +64,7 @@ It is not required for an exact technical-token correction, metadata-only edit, 
 
 ## 5. Run the polish pass
 
-Read `/Users/rj/Desktop/GIT-REPOS/ja-k8s/AA-claude-prompts/polish-pass.md` and run it once over the new or changed prose. Give the critic the section 2 placement block as the brief, the **Shipped copy quality** and **Writing conventions** rules in `AGENTS.md` as the voice profile, and the owning sources from section 1 as the claims source. If the `humanize` skill is not installed, search local skill repositories for it; if it is still missing, stop and report it.
+Read `/Users/rj/Desktop/GIT-REPOS/ja-k8s/AA-claude-prompts/polish-pass.md` and run it once over the new or changed prose. Give the critic the section 2 placement block as the brief, the **Shipped copy quality** and **Writing conventions** rules in `AGENTS.md` as the voice profile, and the owning sources from section 1 as the claims source. If the `humanise` command is unavailable, stop and report it.
 
 Add the docs protected set to the critic's brief and to the protected-set check: supplied SEO and long-tail keywords, technical entities, code tokens, commands, URLs, source links, numbers, units, product/protocol/provider names, schema fields, verified factual claims, frontmatter, heading hierarchy, code, tables, list structure, image markup, FAQ questions, link destinations, Australian English, and the repository's concise developer-docs voice.
 
