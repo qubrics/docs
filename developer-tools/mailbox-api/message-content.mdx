@@ -1,7 +1,7 @@
 ---
 title: "Read mailbox message content"
-description: "Read raw or cleaned mailbox message bodies with content controls."
-keywords: ["message body","clean message content","raw email body","Mailbox API"]
+description: "Read raw or cleaned mailbox message bodies, and extract text from attachments, including scanned PDFs and images."
+keywords: ["message body","clean message content","raw email body","attachment text extraction","OCR","Mailbox API"]
 ---
 
 The Qubrics Mailbox API is for mailbox-scoped access. Use it when a client should act as a mailbox, or as one mailbox from a connected-app mailbox set, without managing team-wide resources.
@@ -99,8 +99,8 @@ Clean content controls:
 
 <Note>
   Body endpoints do not parse attachment contents. Attachments are returned as
-  metadata or downloaded separately. PDF, CSV, Office document, and OCR parsing
-  are not part of these APIs.
+  metadata or downloaded separately. To read text from an attachment, including
+  a scanned PDF or an image, use [attachment text extraction](#extract-attachment-text).
 </Note>
 
 ## Read cleaned HTML
@@ -166,18 +166,41 @@ Use attachment text extraction when you need readable content from a file rather
   </Step>
 </Steps>
 
-The input limit is 7,500,000 bytes, and conversion runs for at most 30 seconds. `max_bytes` limits UTF-8 text output: the default is 262,144 bytes and the maximum is 1,048,576 bytes. It also limits cached responses. OCR is unavailable.
+The input limit is 7,500,000 bytes, and conversion runs for at most 30 seconds. `max_bytes` limits UTF-8 text output: the default is 262,144 bytes and the maximum is 1,048,576 bytes. It also limits cached responses.
 
 Repeated POST requests reuse the same current source extraction for 24 hours. Read `data.expires_at`; after expiry, GET returns `404` and another POST is needed. Current mailbox access and source availability are checked before cached text is returned, including conditional GET requests. Deleting the source or losing access prevents further reads.
+
+### Read scanned documents and images
+
+When the source document is a scanned PDF or an image with printed English text, you can use optical character recognition (OCR) by setting `ocr=true` in the `POST` request and in all `GET` poll requests. If you do not include the `ocr` parameter or set `ocr=false`, we will perform standard extraction. Standard and OCR extractions on the same attachment are separate, and each has its own result.
+
+```bash
+curl -X POST \
+  "https://app.qubrics.com/api/v1/mailbox/messages/msg_123/attachments/att_123/text?ocr=true" \
+  -H "Authorization: Bearer $QUBRICS_API_KEY"
+```
+
+OCR requires the same access as standard extraction (`mailbox.read`), and adds no charge. If you set the `ocr` parameter to anything but `true` or `false`, set `ocr` twice, or set `ocr=true` while OCR is not available to your team, we will respond with `400 invalid_parameter`.
+
+| Input | Limits and results |
+| --- | --- |
+| PDF | Up to 5 pages, each up to 10 megapixels when rendered. A PDF whose text can be read without OCR returns that text. A PDF where only some pages need OCR returns `ocr_required`. |
+| Image | PNG, JPEG, GIF, BMP, TIFF, WebP and JPEG 2000, up to 16 megapixels with no side over 32,767 pixels. The format is detected from the file contents, not its name. Animated images, multi-page TIFF files and other formats, such as HEIC, AVIF and SVG, return `unsupported`. |
+
+The same limits that apply to the input size (7,500,000 bytes) and processing time (30 seconds) of standard extractions apply to OCR. If the input exceeds these limits or those in the table, we will respond with `resource_limit` and return empty text. If we encounter a supported scanned document that does not contain any recognisable words, we will respond with `ready` and return empty text.
+
+We allow a maximum of 100 new OCR extractions per UTC day for each team. Repeated `POST` requests to perform OCR on the same attachment, as well as polling and requests for previously cached results, do not count against this limit. After you have used your quota for the day, we will respond with `429` and a `Retry-After` header until midnight UTC on requests that would cause a new OCR extraction to be performed. This quota does not apply to standard extractions.
+
+### Handle completed outcomes
 
 Completed outcomes explain why text is unavailable:
 
 | Outcome | Handling |
 | --- | --- |
-| `unsupported` | Download the original and use a reader that supports its format. |
+| `unsupported` | For an image in a format listed under [Read scanned documents and images](#read-scanned-documents-and-images), request again with `ocr=true`. Otherwise, download the original and use a reader that supports its format. |
 | `encrypted` | Use the original with an authorised reader that can open it. |
 | `malformed` | Check the original file or request a usable replacement. |
-| `ocr_required` | Use your own OCR workflow on the original file. |
+| `ocr_required` | Request again with `ocr=true`. If an OCR request returns it, the PDF mixes text and scanned pages. Use your own OCR workflow on the original file. |
 | `resource_limit` | Use the original or a smaller file within the limits. |
 | `source_unavailable` | Check that the source message and attachment still exist. |
 | `failed` | Keep the original available and retain the request ID for support. |
