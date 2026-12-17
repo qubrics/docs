@@ -236,18 +236,14 @@ The PyPI `sendmux-mcp` 3.0.0 compatibility package installs `qubrics-mcp` and re
 
 For supported environment settings, the SDKs, CLI and MCP server read `QUBRICS_*` before the matching `SENDMUX_*` name. You can update a configuration while keeping older variables in place, including `SENDMUX_API_KEY`, `SENDMUX_ACCESS_TOKEN`, `SENDMUX_BASE_URL`, `SENDMUX_PROFILE`, `SENDMUX_APP_BASE_URL`, `SENDMUX_SENDING_BASE_URL`, `SENDMUX_MAILBOX_API_KEY`, `SENDMUX_MANAGEMENT_API_KEY` and `SENDMUX_SENDING_API_KEY`. Each `QUBRICS_MCP_*` setting in the configuration reference also accepts its matching `SENDMUX_MCP_*` name.
 
-Each Qubrics header has a retained header with the same value. Requests accept either name wherever that header is valid:
+Each Qubrics request header has a retained header with the same value. Requests accept either name wherever that header is valid:
 
 | Qubrics header | Retained header |
 | --- | --- |
-| `X-Qubrics-Signature` | `X-Sendmux-Signature` |
-| `X-Qubrics-Signature-V2` | `X-Sendmux-Signature-V2` |
-| `X-Qubrics-Timestamp` | `X-Sendmux-Timestamp` |
-| `X-Qubrics-Event-Id` | `X-Sendmux-Event-Id` |
-| `X-Qubrics-Event-Type` | `X-Sendmux-Event-Type` |
-| `X-Qubrics-Delivery-Attempt` | `X-Sendmux-Delivery-Attempt` |
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
+
+Webhook deliveries no longer send `X-Sendmux-Signature` or the other retained webhook headers. Read the `X-Qubrics-*` headers, or verify with the [Standard Webhooks](/webhooks/verify-signatures) headers.
 
 MCP tools add `qubrics_` before their existing names, so `qubrics_mailbox_list_granted_mailboxes` and `mailbox_list_granted_mailboxes` call the same handler and return the same result, as do the corresponding `management_*` and `sending_*` tool names.
 
