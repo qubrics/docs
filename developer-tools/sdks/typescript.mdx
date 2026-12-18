@@ -63,7 +63,7 @@ const client = createMailboxClient({
 
 The provider runs before each request. Your application owns secure token storage, expiry checks, and refresh coordination; see [OAuth for REST APIs](/developer-tools/oauth#refresh-and-disconnect). The same token option is available for Sending and Management clients.
 
-The `@qubrics/ai-sdk` wrapper accepts the same `accessToken` option in `sendmux(...)`. To use all three tools, request `mailbox.read` and `email.send` and select one mailbox at consent; the tools do not supply a mailbox selector.
+The `@qubrics/ai-sdk` wrapper accepts the same `accessToken` option in `qubrics(...)`. To use all three tools, request `mailbox.read` and `email.send` and select one mailbox at consent; the tools do not supply a mailbox selector.
 
 ## Create a client
 
@@ -145,7 +145,7 @@ Use `Idempotency-Key` for retry-safe mutating requests. Use `If-Match` and `If-N
 
 ### Errors
 
-Generated client errors are mapped to `SendmuxApiError`. The error exposes the API error code, retryability, request ID, response status, headers, and raw body when available.
+Generated client errors are mapped to `QubricsApiError` (alias `SendmuxApiError`). The error exposes the API error code, retryability, request ID, response status, headers, and raw body when available.
 
 Use `error.retryable` and `error.requestId` when deciding whether to retry or contact support.
 
