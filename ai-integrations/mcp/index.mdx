@@ -135,17 +135,17 @@ When you connect, Qubrics asks you to choose a team, product surfaces, and mailb
 Requires Node.js 22 or later. Run the npm bridge:
 
 ```bash
-npx -y sendmux-mcp@1.0.2
+npx -y @qubrics/mcp@1.1.0
 ```
 
-The bridge connects stdio clients to the legacy hosted server at `https://mcp.sendmux.ai/mcp` through browser OAuth. Tools follow your hosted grant. Run the command as shown. The bridge accepts no connection arguments.
+The bridge connects stdio clients to the hosted server at `https://mcp.qubrics.com/mcp` through browser OAuth. Tools follow your hosted grant. Run the command as shown. The bridge accepts no connection arguments.
 
 ```json
 {
   "mcpServers": {
     "qubrics": {
       "command": "npx",
-      "args": ["-y", "sendmux-mcp@1.0.2"]
+      "args": ["-y", "@qubrics/mcp@1.1.0"]
     }
   }
 }
