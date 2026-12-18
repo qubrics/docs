@@ -16410,11 +16410,11 @@
             "required": false,
             "schema": {
               "description": "Set true to recognise printed text in a scanned PDF of up to 5 pages or a supported image. Omit or set false for standard extraction. Each mode is a separate extraction: poll GET with the same value you sent to POST. Returns 400 where OCR is not available.",
-              "type": "string",
               "enum": [
                 "true",
                 "false"
-              ]
+              ],
+              "type": "string"
             }
           },
           {
@@ -16622,12 +16622,12 @@
             "name": "ocr",
             "required": false,
             "schema": {
-              "type": "string",
+              "description": "Set true to recognise printed text in a scanned PDF of up to 5 pages or a supported image. Omit or set false for standard extraction. Each mode is a separate extraction: poll GET with the same value you sent to POST. Returns 400 where OCR is not available.",
               "enum": [
                 "true",
                 "false"
               ],
-              "description": "Set true to recognise printed text in a scanned PDF of up to 5 pages or a supported image. Omit or set false for standard extraction. Each mode is a separate extraction: poll GET with the same value you sent to POST. Returns 400 where OCR is not available."
+              "type": "string"
             }
           },
           {
