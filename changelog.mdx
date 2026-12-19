@@ -4,6 +4,17 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="18 December 2026" tags={["New features"]} rss={{ title: "Email validation is open to every team" }}>
+  ## Email validation for every team
+
+Every team can now check whether an address can receive mail before sending to it. Call `POST /v1/enrichment/validate-email`, or find `enrichment.validate_email` with `search` and run it with `execute`. Each result is `valid`, `invalid`, `catch_all`, `disposable` or `unknown`. See [Validate an email](/developer-tools/gateway#validate-an-email).
+
+Calls are charged to your team's prepaid balance at the price of the provider that answers: `$0.0039` per result with MillionVerifier and `$0.0195` with ZeroBounce. An `unknown` result, an error or a timeout costs `$0`. Choose your primary provider, and an optional fallback, under **Providers**.
+
+Use a key with the **Enrichment** permission. A new **Full access** key has it. An existing key gets it only after you add it on the key's page, so none of your current keys can run paid validations until you choose. To cap what a key spends, give it a daily or monthly spend limit. See [API keys](/account/api-keys).
+
+</Update>
+
 <Update label="14 December 2026" tags={["New features"]} rss={{ title: "Providers in the dashboard" }}>
   ## Providers page
 
