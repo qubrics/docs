@@ -11,7 +11,7 @@ Use the Management API to reconcile the cost of a mailbox your team owns. Keep t
 Set `MAILBOX_ID` to the saved public ID and set `WINDOW_START` and `WINDOW_END` to timestamps with timezones. Request the same start with a later end to read cumulative usage for that period:
 
 ```bash
-curl --fail-with-body --get "https://app.qubrics.com/api/v1/mailboxes/$MAILBOX_ID/usage" \
+curl --fail-with-body --get "https://api.qubrics.com/v1/mailboxes/$MAILBOX_ID/usage" \
   --header "Authorization: Bearer $QUBRICS_API_KEY" \
   --data-urlencode "start=$WINDOW_START" \
   --data-urlencode "end=$WINDOW_END"

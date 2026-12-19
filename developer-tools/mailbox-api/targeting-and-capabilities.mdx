@@ -15,12 +15,12 @@ Connected-app tokens can grant a set of mailboxes. Use `GET /mailbox/mailboxes` 
 Self-registered agent tokens target their assigned mailbox. Omit `mailbox_id` when you use a durable read `smx_agent_` token. The durable token can read and receive mail, but it cannot send. After owner acceptance and approval, exchange it for a one-hour `smx_agent_` token with `email.send` before sending from the assigned mailbox.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/mailboxes?q=support" \
+curl "https://api.qubrics.com/v1/mailbox/mailboxes?q=support" \
   -H "Authorization: Bearer connected_app_access_token"
 ```
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/messages?mailbox_id=mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx&limit=10" \
+curl "https://api.qubrics.com/v1/mailbox/messages?mailbox_id=mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx&limit=10" \
   -H "Authorization: Bearer connected_app_access_token"
 ```
 
@@ -34,7 +34,7 @@ tokens, request limits, and gated features. A gated feature is intentionally
 unavailable through the Mailbox API.
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/session" \
+curl "https://api.qubrics.com/v1/mailbox/session" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 

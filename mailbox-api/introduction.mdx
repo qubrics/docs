@@ -23,15 +23,17 @@ Team-wide mailbox provisioning stays in the [Management API](/api/introduction).
 All Mailbox API requests should be made to:
 
 ```text
-https://app.qubrics.com/api/v1
+https://api.qubrics.com/v1
 ```
+
+The earlier `https://app.qubrics.com/api/v1` base URL still works with the same paths.
 
 ## Authentication
 
 Authenticate with a mailbox credential, [REST OAuth access token](/developer-tools/oauth), or agent access token from Qubrics. Pass it as a Bearer token in the `Authorization` header.
 
 ```bash
-curl https://app.qubrics.com/api/v1/mailbox/me \
+curl https://api.qubrics.com/v1/mailbox/me \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
