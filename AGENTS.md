@@ -90,7 +90,7 @@ Mirror the patterns Mintlify uses in [their own docs repo](https://github.com/mi
 
 These rules apply to every file published at `https://qubrics.com/docs`.
 
-- Write concise, clear, plain English while preserving necessary technical terminology, identifiers, units, numbers and factual qualifications. The `humanize` skill runs once, inside the polish pass below.
+- Write concise, clear, plain English while preserving necessary technical terminology, identifiers, units, numbers and factual qualifications. The `humanise` call runs once, inside the polish pass below.
 - Follow `automation/docs-authoring-workflow.md` for placement, the polish pass, and preservation before shipping new or materially rewritten reader-facing docs copy.
 - Keep copy concise, plain, and clear. Cut filler before adding detail.
 - Balance sibling card and UI block copy so matching blocks wrap to the same number of lines where practical.

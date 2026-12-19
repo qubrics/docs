@@ -45,10 +45,13 @@ Every delivery includes a JSON body and headers that identify the event.
 | `X-Qubrics-Event-Id`         | Dedupe retries for the same event.          |
 | `X-Qubrics-Event-Type`       | Route the event in your application.        |
 | `X-Qubrics-Delivery-Attempt` | Track retry attempts.                       |
+| `webhook-id`                 | Dedupe retries. It equals `X-Qubrics-Event-Id`. |
+| `webhook-timestamp`          | Check the signed Unix timestamp.            |
+| `webhook-signature`          | Verify with a Standard Webhooks library.    |
 
 Verify the signature before acting on an event. See [Verify webhook signatures](/webhooks/verify-signatures).
 
-See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained `SENDMUX_*` settings and webhook headers.
+See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained `SENDMUX_*` settings and request headers.
 
 ## Event types
 

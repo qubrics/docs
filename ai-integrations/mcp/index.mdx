@@ -157,9 +157,30 @@ Hosted MCP offers two tools to every connection. Use `search` to find the operat
   </Card>
 </CardGroup>
 
+## Stdio bridge
+
+Use the npm bridge when a client can only start a local command. It requires Node.js 22 or later:
+
+```bash
+npx -y @qubrics/mcp@1.1.0
+```
+
+The bridge connects stdio clients to the hosted server at `https://mcp.qubrics.com/mcp` through browser OAuth, so the client sees the same `search` and `execute` tools. Run the command as shown. The bridge accepts no connection arguments.
+
+```json
+{
+  "mcpServers": {
+    "qubrics": {
+      "command": "npx",
+      "args": ["-y", "@qubrics/mcp@1.1.0"]
+    }
+  }
+}
+```
+
 ## Retired local package
 
-The local `qubrics-mcp` package, the `sendmux-mcp` compatibility package and the `sendmux-mcp` npm bridge are retired. Connect existing setups to `https://mcp.qubrics.com/mcp` instead. The earlier `https://mcp.sendmux.ai/mcp` address serves the same two tools.
+The local `qubrics-mcp` package and the `sendmux-mcp` compatibility package are retired, and `@qubrics/mcp` replaces the `sendmux-mcp` npm bridge. Connect existing setups to `https://mcp.qubrics.com/mcp` instead. The earlier `https://mcp.sendmux.ai/mcp` address serves the same two tools.
 
 ## Compatibility names
 
@@ -167,18 +188,14 @@ Use the Qubrics names in new integrations. Existing REST, SDK, CLI and webhook i
 
 For supported environment settings, the SDKs and CLI read `QUBRICS_*` before the matching `SENDMUX_*` name. You can update a configuration while keeping older variables in place, including `SENDMUX_API_KEY`, `SENDMUX_ACCESS_TOKEN`, `SENDMUX_BASE_URL`, `SENDMUX_PROFILE`, `SENDMUX_APP_BASE_URL`, `SENDMUX_SENDING_BASE_URL`, `SENDMUX_MAILBOX_API_KEY`, `SENDMUX_MANAGEMENT_API_KEY` and `SENDMUX_SENDING_API_KEY`.
 
-Each Qubrics header has a retained header with the same value. Requests accept either name wherever that header is valid:
+Each Qubrics request header has a retained header with the same value. Requests accept either name wherever that header is valid:
 
 | Qubrics header | Retained header |
 | --- | --- |
-| `X-Qubrics-Signature` | `X-Sendmux-Signature` |
-| `X-Qubrics-Signature-V2` | `X-Sendmux-Signature-V2` |
-| `X-Qubrics-Timestamp` | `X-Sendmux-Timestamp` |
-| `X-Qubrics-Event-Id` | `X-Sendmux-Event-Id` |
-| `X-Qubrics-Event-Type` | `X-Sendmux-Event-Type` |
-| `X-Qubrics-Delivery-Attempt` | `X-Sendmux-Delivery-Attempt` |
 | `X-Qubrics-Delivery-Group` | `X-Sendmux-Delivery-Group` |
 | `X-Qubrics-Upload-Token` | `X-Sendmux-Upload-Token` |
+
+Webhook deliveries no longer send `X-Sendmux-Signature` or the other retained webhook headers. Read the `X-Qubrics-*` headers, or verify with the [Standard Webhooks](/webhooks/verify-signatures) headers.
 
 To migrate an MCP workflow that called a per-operation tool, run `search` with the task in plain words, then run the returned operation ID with `execute`. For example, list messages by running `mailboxListMessages` with `execute`. The REST, SDK and CLI names on this page are not affected.
 
