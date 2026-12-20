@@ -14666,6 +14666,10 @@
     "/mailbox/events": {
       "get": {
         "description": "Streams bounded rich mailbox events for connected clients. Each received-message event includes subject, participants, preview, attachment metadata, and a capped body snapshot; use the message endpoints for full content or attachment bytes.",
+        "externalDocs": {
+          "description": "A WebSocket upgrade on this URL streams the same events; its protocol is described here.",
+          "url": "https://app.qubrics.com/api/v1/asyncapi.json"
+        },
         "operationId": "mailboxStreamEvents",
         "parameters": [
           {
