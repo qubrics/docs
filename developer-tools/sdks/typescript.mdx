@@ -103,8 +103,8 @@ Surface packages expose `createSendingClient`, `createMailboxClient`, and `creat
 
 | Surface | Package | Factory | API key |
 | --- | --- | --- | --- |
-| Sending | `@qubrics/sending` | `createSendingClient` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
-| Mailbox | `@qubrics/mailbox` | `createMailboxClient` | `smx_mbx_` or scoped `smx_agent_` |
+| Sending | `@qubrics/sending` | `createSendingClient` | `smx_int_` with `email.send`, send-capable `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
+| Mailbox | `@qubrics/mailbox` | `createMailboxClient` | `smx_int_` with Mailbox permissions, `smx_mbx_` for its own mailbox or scoped `smx_agent_` |
 | Management | `@qubrics/management` | `createManagementClient` | `smx_int_` or `smx_root_` |
 
 <Note>

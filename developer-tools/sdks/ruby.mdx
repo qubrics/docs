@@ -27,26 +27,26 @@ Use the Ruby SDK when your application needs gems for the Sending, Mailbox, or M
 
 ## Install
 
-Install `qubrics-sdk` 3.0.0 for all three API surfaces, or choose separate surface gems:
+Install `qubrics-sdk` 4.0.0 for all three API surfaces, or choose separate surface gems:
 
 ```bash
-gem install qubrics-sdk --version 3.0.0
+gem install qubrics-sdk --version 4.0.0
 ```
 
-Install a gem for each surface you use. These examples use `qubrics-sending` 2.0.0, `qubrics-mailbox` 3.0.0 and `qubrics-management` 3.0.0.
+Install a gem for each surface you use. These examples use `qubrics-sending` 3.0.2, `qubrics-mailbox` 4.0.1 and `qubrics-management` 4.0.0.
 
 <CodeGroup>
 
 ```bash Sending
-gem install qubrics-sending --version 2.0.0
+gem install qubrics-sending --version 3.0.2
 ```
 
 ```bash Mailbox
-gem install qubrics-mailbox --version 3.0.0
+gem install qubrics-mailbox --version 4.0.1
 ```
 
 ```bash Management
-gem install qubrics-management --version 3.0.0
+gem install qubrics-management --version 4.0.0
 ```
 
 </CodeGroup>
@@ -107,8 +107,8 @@ Surface gems expose `Qubrics::Sending::Client`, `Qubrics::Mailbox::Client`, and 
 
 | Surface | Gem | Client or helper | API key |
 | --- | --- | --- | --- |
-| Sending | `qubrics-sending` | `Qubrics::Sending::Client`, `client.emails` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
-| Mailbox | `qubrics-mailbox` | `Qubrics::Mailbox::Client`, `client.mailbox_api` | `smx_mbx_` or scoped `smx_agent_` |
+| Sending | `qubrics-sending` | `Qubrics::Sending::Client`, `client.emails` | `smx_int_` with `email.send`, send-capable `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
+| Mailbox | `qubrics-mailbox` | `Qubrics::Mailbox::Client`, `client.mailbox_api` | `smx_int_` with Mailbox permissions, `smx_mbx_` for its own mailbox or scoped `smx_agent_` |
 | Management | `qubrics-management` | `Qubrics::Management::Client`, `client.mailboxes` | `smx_int_` or `smx_root_` |
 
 <Note>
@@ -117,13 +117,13 @@ Surface gems expose `Qubrics::Sending::Client`, `Qubrics::Mailbox::Client`, and 
   exchange the durable token for a one-hour Sending-resource token before sending.
 </Note>
 
-Sending 2.0.0 defaults to `https://smtp.qubrics.com/api/v1`. Mailbox 3.0.0 and Management 3.0.0 default to `https://app.qubrics.com/api/v1`.
+Sending 3.0.2 defaults to `https://smtp.qubrics.com/api/v1`. Mailbox 4.0.1 and Management 4.0.0 default to `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 
 Surface clients validate API key prefixes, configure bearer auth, and map generated API errors.
 
-The helper examples below use `qubrics-core` 2.0.0, installed with these surface gems.
+The helper examples below use `qubrics-core` 3.0.2, installed with these surface gems.
 
 ### Pagination
 
