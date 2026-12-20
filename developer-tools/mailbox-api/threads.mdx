@@ -14,7 +14,7 @@ every body.
 ### List threads
 
 ```bash
-curl "https://app.qubrics.com/api/v1/mailbox/threads?q=invoice&participant=sender@example.com&folder_id=inbox&is_unread=true&limit=10" \
+curl "https://api.qubrics.com/v1/mailbox/threads?q=invoice&participant=sender@example.com&folder_id=inbox&is_unread=true&limit=10" \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 
@@ -74,7 +74,7 @@ Thread list filters:
 ### Read a thread
 
 ```bash
-curl https://app.qubrics.com/api/v1/mailbox/threads/thr_123 \
+curl https://api.qubrics.com/v1/mailbox/threads/thr_123 \
   -H "Authorization: Bearer smx_mbx_your_key_here"
 ```
 

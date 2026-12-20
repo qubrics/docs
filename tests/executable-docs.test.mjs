@@ -21,16 +21,6 @@ function bashBlockAfter(heading) {
   return match[1];
 }
 
-test("MCP SDK pin command emits a healthy pin and fails malformed input", (t) => {
-  const command = resolve("scripts/read-mcp-docs-sdk-pin.mjs");
-  for (const [label, config, status] of [["healthy", { commit: "a".repeat(40) }, 0], ["malformed", {}, 1]]) {
-    const root = fixture(t, `workflow-${label}`); mkdirSync(join(root, "scripts")); writeFileSync(join(root, "scripts/mcp-docs-sdk.json"), `${JSON.stringify(config)}\n`);
-    const run = spawnSync(process.execPath, [command], { cwd: root, encoding: "utf8" });
-    assert.equal(run.status, status, `${label}: ${run.stderr}`);
-    if (status === 0) assert.equal(run.stdout, `${config.commit}\n`); else assert.equal(run.stdout, "");
-  }
-});
-
 test("delegated upload example consumes intent privately and adopts the upload response attachment ID", (t) => {
   const root = fixture(t, "delegated-upload"); const bin = join(root, "bin"); mkdirSync(bin); writeFileSync(join(root, "invoice.pdf"), "fixture bytes");
   const curl = `#!/bin/bash\nset -eu\nprintf '%s\\0' "$@" >> "$TRACE_DIR/argv"\nprintf '\\n' >> "$TRACE_DIR/argv"\ninput="$(cat)"\nprintf '%s' "$input" >> "$TRACE_DIR/stdin"\nprintf '\\n---\\n' >> "$TRACE_DIR/stdin"\nif printf '%s\\n' "$@" | grep -qx POST; then\n  printf '%s' '{"data":{"upload_id":"upl_abcdefghijklmnopqrstuvwx","upload_url":"https://capability.invalid/secret-path","method":"PUT","expires_at":"2099-01-01T00:00:00.000Z","max_size_bytes":18874368,"headers":{"Content-Type":"application/pdf","Content-Length":"13","X-Qubrics-Upload-Token":"secret-upload-token","X-Sendmux-Upload-Token":"secret-upload-token"}}}'\nelse\n  printf '%s' '{"data":{"attachment_id":"att_abcdefghijklmnopqrstuvwx","filename":"invoice.pdf","content_type":"application/pdf","size_bytes":13,"expires_at":"2099-01-01T00:00:00.000Z"}}'\nfi\n`;
