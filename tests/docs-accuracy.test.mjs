@@ -44,7 +44,7 @@ test("documents the Rust SDK as one crate with three API modules", async () => {
   ]);
 
   assert.match(rust, /title: "Rust SDK"/);
-  assert.match(rust, /cargo add qubrics@1\.0\.0/);
+  assert.match(rust, /cargo add qubrics@1\.2\.1/);
   assert.match(
     rust,
     /Rust 1\.82 requires a compatible application `Cargo\.lock`\. Use stable Rust for fresh installs\./,

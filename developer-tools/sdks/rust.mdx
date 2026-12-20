@@ -31,7 +31,7 @@ Use the Rust SDK when your application needs clients for the Sending, Mailbox, o
 The Rust SDK is one crate with three surface modules.
 
 ```bash
-cargo add qubrics@1.0.0
+cargo add qubrics@1.2.1
 ```
 
 ## OAuth access tokens
@@ -125,8 +125,8 @@ pub async fn send_welcome() -> qubrics::Result<()> {
 
 | Surface | Module | Client or helper | API key |
 | --- | --- | --- | --- |
-| Sending | `qubrics::sending` | `SendingClient`, `qubrics::sending` | `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
-| Mailbox | `qubrics::mailbox` | `MailboxClient`, `qubrics::mailbox` | `smx_mbx_` or scoped `smx_agent_` |
+| Sending | `qubrics::sending` | `SendingClient`, `qubrics::sending` | `smx_int_` with `email.send`, send-capable `smx_mbx_` or owner-approved `smx_agent_` with `email.send` |
+| Mailbox | `qubrics::mailbox` | `MailboxClient`, `qubrics::mailbox` | `smx_int_` with Mailbox permissions, `smx_mbx_` for its own mailbox or scoped `smx_agent_` |
 | Management | `qubrics::management` | `ManagementClient`, `qubrics::management` | `smx_int_` or `smx_root_` |
 
 <Note>
