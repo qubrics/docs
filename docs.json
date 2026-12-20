@@ -67,7 +67,8 @@
                   "developer-tools/mailbox-api/search-and-batch",
                   "developer-tools/mailbox-api/message-content",
                   "developer-tools/mailbox-api/attachments",
-                  "developer-tools/mailbox-api/sync"
+                  "developer-tools/mailbox-api/sync",
+                  "developer-tools/mailbox-api/live-updates"
                 ]
               }
             ]

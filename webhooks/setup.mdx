@@ -14,7 +14,7 @@ Webhooks POST events to your HTTPS endpoint when mail is delivered, rejected, bo
 
 ## Webhooks or realtime events
 
-Use webhooks when your backend should receive signed event POSTs, even while your app is offline. Use the [Mailbox API event stream](/mailbox-api/introduction#event-stream) when a mailbox client can keep a live Server-Sent Events connection open and needs immediate received-message updates.
+Use webhooks when your backend should receive signed event POSTs, even while your app is offline. Use the [Mailbox API event stream](/developer-tools/mailbox-api/sync#event-stream) when a mailbox client can keep a live Server-Sent Events connection open. Use the [WebSocket](/developer-tools/mailbox-api/live-updates) to follow many mailboxes over one connection without a public URL. All three carry the same events with the same event IDs.
 
 ## Create a webhook
 
@@ -64,7 +64,13 @@ See [Compatibility names](/ai-integrations/mcp#compatibility-names) for retained
 | `message.delivery_delayed` | Delivery is delayed and still being retried.              |
 | `message.received`         | A mailbox received an inbound message.                    |
 | `message.received.spam`    | A mailbox received an inbound message classified as spam. |
+| `mailbox.changed`          | A mailbox's messages, folders, threads, submissions, identities or quotas changed. |
+| `message.sent`             | A provider accepted a message a mailbox sent.             |
 | `sendmux.test`             | A synthetic event for testing a webhook.                  |
+
+`mailbox.changed` and `message.sent` are opt-in: an existing webhook receives them only after you add them to its event list.
+
+A webhook scoped to selected mailboxes also receives delivery events (`message.delivered`, `message.bounced`, `message.complained`, `message.rejected` and `message.delivery_delayed`) for mail those mailboxes send through managed sending. Mail from connected senders produces `message.sent` only.
 
 ## Retries
 
@@ -107,9 +113,9 @@ Use the Management API when you need to create webhooks, list attempts, fetch re
   <Card
     title="Mailbox API events"
     icon="radio"
-    href="/mailbox-api/introduction#event-stream"
+    href="/developer-tools/mailbox-api/live-updates"
   >
-    Stream live mailbox events with an API key.
+    Follow live mailbox events over one WebSocket.
   </Card>
   <Card
     title="Delivery logs"

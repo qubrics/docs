@@ -1,0 +1,296 @@
+---
+title: "Live mailbox events over WebSocket"
+sidebarTitle: "Live updates"
+description: "Follow incoming mail, mailbox changes, sent mail and delivery outcomes for one or many mailboxes over one WebSocket."
+keywords: ["mailbox websocket","live mailbox events","realtime email events","mailbox.changed","message.sent","last_event_id"]
+---
+
+Open a single WebSocket to get real-time mailbox events. You can listen on a list of mailboxes or all mailboxes you can read with your credential. Use it when your agent or service has no public URL for [webhooks](/webhooks/setup), or when one process runs many mailboxes.
+
+The WebSocket delivers the same events that are available in the [event stream](/developer-tools/mailbox-api/sync#event-stream) and webhooks. The `id` and `data` of an event are the same across all of them.
+
+<Info>
+  The socket needs an `Authorization` header, so it is for servers, agents and
+  command-line tools. Browsers cannot open it.
+</Info>
+
+## Connect
+
+Open a WebSocket to `wss://app.qubrics.com/api/v1/mailbox/events` with `Authorization: Bearer` and a credential that has `mailbox.read`:
+
+- a mailbox key, which reads its one mailbox
+- an integration key
+- an OAuth access token, which reads the mailboxes in its grant
+- an agent token
+
+A plain `GET` on the same URL returns the [Server-Sent Events stream](/developer-tools/mailbox-api/sync#event-stream). A credential in the query string is never accepted.
+
+A refused connection gets the API's [JSON error body](/mailbox-api/errors):
+
+| Status | Code                       | Meaning                                                                 |
+| ------ | -------------------------- | ----------------------------------------------------------------------- |
+| `401`  | `authentication_required`  | The credential is missing or invalid.                                   |
+| `403`  | `insufficient_permissions` | The credential does not have `mailbox.read`.                            |
+| `429`  | `rate_limit_exceeded`      | A connection limit is reached. Wait for `Retry-After`, then reconnect. |
+| `503`  | `service_unavailable`      | Try again shortly.                                                      |
+
+## Subscribe
+
+Send one `subscribe` message after the connection opens. No event arrives before the server answers with `subscribed`.
+
+```json
+{
+  "type": "subscribe",
+  "mailbox_ids": ["mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx"],
+  "event_types": ["message.received", "mailbox.changed"]
+}
+```
+
+| Field           | Purpose                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `mailbox_ids`   | Up to 100 mailboxes to follow. Leave it out to follow every mailbox the credential can read, including mailboxes created later. |
+| `event_types`   | Event types to receive. Leave it out to receive every type.                                                               |
+| `last_event_id` | The last event `id` you processed. See [Resume](#resume).                                                                 |
+
+The server answers with the mailboxes and event types it granted:
+
+```json
+{ "type": "subscribed", "all_mailboxes": true, "event_types": ["message.received", "mailbox.changed"] }
+```
+
+When you name mailboxes, the answer lists them in `mailbox_ids` instead of `all_mailboxes`.
+
+Send `subscribe` again to change what you follow. A new `subscribe` replaces the earlier one whole. `subscribe` is the only message the socket accepts; mailbox actions stay on the REST endpoints.
+
+### Subscription errors
+
+A refused message gets an `error` frame. The earlier subscription stays in force.
+
+```json
+{ "type": "error", "code": "mailbox_not_readable", "message": "The credential cannot read a requested mailbox." }
+```
+
+| Code                      | Meaning                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `invalid_message`         | Not JSON, not a `subscribe`, a field of the wrong shape, or a binary frame. |
+| `unknown_event_type`      | An event type is not in the catalogue.                                  |
+| `too_many_mailboxes`      | More than 100 mailbox ids.                                              |
+| `mailbox_not_readable`    | The credential cannot read a requested mailbox.                         |
+| `mailbox_not_active`      | A requested mailbox is not active.                                      |
+| `authentication_required` | The credential no longer authenticates.                                 |
+| `service_unavailable`     | The subscription could not be checked. Retry shortly.                   |
+
+## Event catalogue
+
+Every event arrives as one frame:
+
+```json
+{
+  "type": "event",
+  "id": "evt_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "event_type": "message.received",
+  "data": {
+    "event_type": "message.received",
+    "mailbox_id": "mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "message_id": "msg_123",
+    "message": {
+      "id": "msg_123",
+      "subject": "New reply",
+      "preview": "Thanks for the update.",
+      "body": { "text": "Thanks for the update.", "html": null, "is_truncated": false, "max_bytes": 16384 }
+    }
+  }
+}
+```
+
+| Event type                 | When it fires                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `message.received`         | A mailbox received a message. `data` carries the message with a body capped at 16,384 bytes.           |
+| `message.received.spam`    | A mailbox received a message classified as spam. Same `data` as `message.received`.                    |
+| `mailbox.changed`          | A mailbox's messages, folders, threads, submissions, identities or quotas changed.                     |
+| `message.sent`             | A provider accepted a message the mailbox sent, through the Mailbox API or SMTP.                       |
+| `message.delivered`        | A recipient system accepted a message the mailbox sent.                                                |
+| `message.bounced`          | A message the mailbox sent bounced.                                                                    |
+| `message.complained`       | A recipient marked a message the mailbox sent as spam.                                                 |
+| `message.rejected`         | The sending system rejected a message the mailbox sent before delivery.                                |
+| `message.delivery_delayed` | Delivery of a message the mailbox sent is delayed and still being retried.                             |
+
+### Mailbox changes
+
+`mailbox.changed` names the types that changed, whether the change came through the API, IMAP, SMTP or JMAP. Call [`GET /mailbox/changes`](/developer-tools/mailbox-api/sync#typed-mailbox-changes) with those types to read what changed.
+
+```json
+{
+  "mailbox_id": "mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "types": ["messages", "threads"],
+  "states": { "messages": "message_state_token", "threads": "thread_state_token" },
+  "changed_at": "2026-12-20T09:15:02.120Z"
+}
+```
+
+Changes in quick succession may arrive as one event. The last change is never dropped.
+
+New mail produces both `message.received` and `mailbox.changed`. Subscribe to the one your client needs, or deduplicate on the message id.
+
+### Sent mail and delivery outcomes
+
+`message.sent` fires once for each sent message, whatever the sender type: managed sending, connected Gmail and Microsoft accounts, custom SMTP and your own Amazon SES.
+
+```json
+{
+  "mailbox_id": "mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "message_id": "msg_456",
+  "sender": "agent@example.com",
+  "recipients": ["customer@example.org"],
+  "occurred_at": "2026-12-20T09:16:40.512Z"
+}
+```
+
+Delivery outcomes (`message.delivered`, `message.bounced`, `message.complained`, `message.rejected` and `message.delivery_delayed`) reach a mailbox's subscribers only for mail sent through managed sending. Their `data` matches the webhook payload, with `mailbox_id` set to the sending mailbox.
+
+<Note>
+  A connected sender gets `message.sent` only. Its provider does not report
+  delivery back, so a bounce for a connected sender arrives as incoming mail
+  (`message.received`) in the mailbox.
+</Note>
+
+## Resume
+
+Delivery is at least once. Deduplicate on `id`, and store the last `id` you processed.
+
+After a reconnect, send `subscribe` with `last_event_id`. The server sends up to 100 missed events, oldest first, then live events. The server cannot replay when the id is unknown or expired, more than 100 events were missed, or missed events are no longer available. It then sends:
+
+```json
+{ "type": "sync_required" }
+```
+
+Then call [`GET /mailbox/changes`](/developer-tools/mailbox-api/sync#typed-mailbox-changes) to catch up and carry on with live events.
+
+## Limits
+
+| Limit                                     | Value                                       |
+| ----------------------------------------- | ------------------------------------------- |
+| Open connections per credential           | 25, WebSocket and event stream together     |
+| Open connections per mailbox              | 250, WebSocket and event stream together    |
+| Mailbox ids per `subscribe`               | 100                                         |
+| Client message size                       | 16 KiB; a larger frame closes the connection |
+| Events waiting for a slow client          | 100; then the connection closes with `4008` |
+| Replay with `last_event_id`               | 100 events                                  |
+| Server ping                               | Every 30 seconds                            |
+
+A quiet connection stays open while it answers the server's pings. The server closes a connection that does not answer.
+
+A connection closes when its token expires. It also closes within 5 minutes after its key is revoked, its grant loses the mailbox, or the mailbox stops being active.
+
+## Close codes
+
+Every close the server starts carries one of these codes.
+
+| Code   | Reason                        | What to do                                                       |
+| ------ | ----------------------------- | ---------------------------------------------------------------- |
+| `1002` | Protocol error                | Fix the client. It broke the WebSocket protocol.                 |
+| `1009` | Message over 16 KiB           | Send a smaller `subscribe`.                                      |
+| `1012` | Service restarting            | Reconnect and subscribe with `last_event_id`.                    |
+| `4001` | Credential expired or revoked | The token expired, the key was revoked or the credential lost the mailbox. Do not reconnect with it. |
+| `4008` | Slow client                   | Read events faster, then reconnect with `last_event_id`.         |
+
+## SDK and CLI examples
+
+The SDK helpers reconnect with backoff and resume from the last event id without extra code. Each one yields `sync_required` when you need to call `GET /mailbox/changes`.
+
+<CodeGroup>
+
+```ts TypeScript
+import { connectMailboxEvents } from "@qubrics/mailbox";
+
+const events = connectMailboxEvents({
+  apiKey: process.env.QUBRICS_API_KEY,
+  eventTypes: ["message.received"],
+});
+
+for await (const frame of events) {
+  if (frame.type === "event") console.log(frame.id, frame.data.message_id);
+  if (frame.type === "sync_required") {
+    // Call GET /mailbox/changes, then carry on.
+  }
+}
+```
+
+```python Python
+import os
+from qubrics.mailbox import (
+    MailboxEventSocket,
+    MailboxSocketEvent,
+    MailboxSocketSyncRequired,
+    create_mailbox_client,
+)
+
+client = create_mailbox_client(api_key=os.environ["QUBRICS_API_KEY"])
+
+with MailboxEventSocket(client, event_types=["message.received"]) as events:
+    for frame in events:
+        if isinstance(frame, MailboxSocketEvent):
+            print(frame.id, frame.data.mailbox_id, frame.data.message_id)
+        elif isinstance(frame, MailboxSocketSyncRequired):
+            ...  # Call GET /mailbox/changes, then carry on.
+```
+
+```go Go
+stream, err := mailbox.OpenEventStream(ctx, mailbox.EventStreamConfig{
+	APIKey:     os.Getenv("QUBRICS_API_KEY"),
+	EventTypes: []string{"message.received"},
+})
+if err != nil {
+	log.Fatal(err)
+}
+defer stream.Close()
+
+for event := range stream.Events() {
+	if event.EventType == mailbox.EventTypeSyncRequired {
+		continue // Read GET /mailbox/changes, then carry on.
+	}
+	fmt.Println(event.ID, event.Data.MailboxID)
+}
+```
+
+```php PHP
+use Qubrics\Mailbox\Realtime\Event;
+use Qubrics\Mailbox\Realtime\EventStream;
+use Qubrics\Mailbox\Realtime\SyncRequired;
+
+$stream = new EventStream(
+    token: getenv('QUBRICS_API_KEY') ?: throw new RuntimeException('Set QUBRICS_API_KEY'),
+    eventTypes: ['message.received'],
+);
+
+foreach ($stream as $frame) {
+    if ($frame instanceof Event) {
+        echo $frame->id, ' ', $frame->data->getMailboxId(), PHP_EOL;
+    } elseif ($frame instanceof SyncRequired) {
+        // Call GET /mailbox/changes, then carry on.
+    }
+}
+```
+
+```bash CLI
+# Every mailbox the credential can read
+qubrics mailbox:stream-events --socket
+
+# One mailbox
+qubrics mailbox:stream-events --socket --query mailbox_id=mbx_clxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+</CodeGroup>
+
+The CLI prints one JSON frame per line, including `sync_required`, until you stop it.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Synchronise mailbox data" icon="rotate" href="/developer-tools/mailbox-api/sync">
+    Catch up with change endpoints and the event stream.
+  </Card>
+  <Card title="Webhooks setup" icon="webhook" href="/webhooks/setup">
+    Receive the same events as signed POSTs.
+  </Card>
+</Columns>
