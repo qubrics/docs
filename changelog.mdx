@@ -4,6 +4,21 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="20 December 2026" tags={["New features"]} rss={{ title: "The Qubrics MCP server now has two tools: search and execute" }}>
+  ## Two-tool MCP server
+
+The Qubrics MCP server at `https://mcp.qubrics.com/mcp` now gives your AI client two tools instead of one tool per operation. Use `search` to find the operation you need, then run it with `execute`. The old per-operation tools are gone, so update any prompt or script that calls one by name. See [MCP](/ai-integrations/mcp).
+
+You don't need to reconnect. Existing connections keep their team, permissions and mailboxes, and pick up the two tools the next time your client loads its tools.
+
+## Paid operations need an owner's approval
+
+Some operations, such as email validation, are charged to your team's prepaid balance. A connected app can't find or run them unless a team owner allows it. When you connect an app as an owner, tick **Allow paid operations** on the authorise screen. You can also set an optional spend limit in US dollars that resets every day or every month (UTC).
+
+Existing connections don't have paid access. To give one paid access, connect the app again as an owner and tick **Allow paid operations**. Until then, `search` leaves paid operations out and `execute` refuses them with `insufficient_permissions`.
+
+</Update>
+
 <Update label="18 December 2026" tags={["New features"]} rss={{ title: "Email validation is open to every team" }}>
   ## Email validation for every team
 
