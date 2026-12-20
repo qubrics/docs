@@ -5594,6 +5594,13 @@
             "enum": [
               "message.received",
               "message.received.spam",
+              "message.delivered",
+              "message.bounced",
+              "message.complained",
+              "message.rejected",
+              "message.delivery_delayed",
+              "mailbox.changed",
+              "message.sent",
               "sync_required"
             ],
             "type": "string"
@@ -7595,6 +7602,8 @@
               "message.delivery_delayed",
               "message.received",
               "message.received.spam",
+              "mailbox.changed",
+              "message.sent",
               "sendmux.test"
             ],
             "example": "message.received",
@@ -10440,6 +10449,8 @@
                 "message.delivery_delayed",
                 "message.received",
                 "message.received.spam",
+                "mailbox.changed",
+                "message.sent",
                 "sendmux.test"
               ],
               "example": "message.bounced",
@@ -10553,6 +10564,8 @@
               "message.delivery_delayed",
               "message.received",
               "message.received.spam",
+              "mailbox.changed",
+              "message.sent",
               "sendmux.test"
             ],
             "example": "message.bounced",
@@ -10713,6 +10726,8 @@
               "message.delivery_delayed",
               "message.received",
               "message.received.spam",
+              "mailbox.changed",
+              "message.sent",
               "sendmux.test"
             ],
             "example": "message.bounced",
@@ -10931,6 +10946,7 @@
         "description": "The JSON request body delivered to the webhook endpoint.",
         "discriminator": {
           "mapping": {
+            "mailbox.changed": "#/components/schemas/MailWebhookEventPayload",
             "message.bounced": "#/components/schemas/MailWebhookEventPayload",
             "message.complained": "#/components/schemas/MailWebhookEventPayload",
             "message.delivered": "#/components/schemas/MailWebhookEventPayload",
@@ -10938,6 +10954,7 @@
             "message.received": "#/components/schemas/MailWebhookEventPayload",
             "message.received.spam": "#/components/schemas/MailWebhookEventPayload",
             "message.rejected": "#/components/schemas/MailWebhookEventPayload",
+            "message.sent": "#/components/schemas/MailWebhookEventPayload",
             "sendmux.test": "#/components/schemas/MailWebhookEventPayload"
           },
           "propertyName": "type"
@@ -11023,6 +11040,8 @@
                 "message.delivery_delayed",
                 "message.received",
                 "message.received.spam",
+                "mailbox.changed",
+                "message.sent",
                 "sendmux.test"
               ],
               "example": "message.bounced",
@@ -11156,6 +11175,8 @@
                 "message.delivery_delayed",
                 "message.received",
                 "message.received.spam",
+                "mailbox.changed",
+                "message.sent",
                 "sendmux.test"
               ],
               "example": "message.bounced",
@@ -11270,6 +11291,8 @@
                 "message.delivery_delayed",
                 "message.received",
                 "message.received.spam",
+                "mailbox.changed",
+                "message.sent",
                 "sendmux.test"
               ],
               "example": "message.bounced",
@@ -14666,6 +14689,10 @@
     "/mailbox/events": {
       "get": {
         "description": "Streams bounded rich mailbox events for connected clients. Each received-message event includes subject, participants, preview, attachment metadata, and a capped body snapshot; use the message endpoints for full content or attachment bytes.",
+        "externalDocs": {
+          "description": "A WebSocket upgrade on this URL streams the same events; its protocol is described here.",
+          "url": "https://app.qubrics.com/api/v1/asyncapi.json"
+        },
         "operationId": "mailboxStreamEvents",
         "parameters": [
           {
@@ -14682,7 +14709,7 @@
             "name": "event_types",
             "required": false,
             "schema": {
-              "description": "Comma-separated list: message.received, message.received.spam.",
+              "description": "Comma-separated list of message.delivered, message.bounced, message.complained, message.rejected, message.delivery_delayed, message.received, message.received.spam, mailbox.changed, message.sent. Defaults to message.received, message.received.spam.",
               "type": "string"
             }
           },
@@ -21753,6 +21780,8 @@
                 "message.delivery_delayed",
                 "message.received",
                 "message.received.spam",
+                "mailbox.changed",
+                "message.sent",
                 "sendmux.test"
               ],
               "example": "message.bounced",
