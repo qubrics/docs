@@ -761,7 +761,7 @@
                 }
               }
             },
-            "description": "The team reached its request limit. Retry after the current window resets.",
+            "description": "The team reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. Retry after the current window resets.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -779,7 +779,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": true,
                 "schema": {
                   "minimum": 0,
@@ -1068,7 +1068,7 @@
                 }
               }
             },
-            "description": "The team reached its request limit. Retry after the current window resets.",
+            "description": "The team reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. Retry after the current window resets.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -1086,7 +1086,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": true,
                 "schema": {
                   "minimum": 0,
@@ -1388,7 +1388,7 @@
                 }
               }
             },
-            "description": "The team reached its request limit. Retry after the current window resets.",
+            "description": "The team reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. Retry after the current window resets.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -1406,7 +1406,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": true,
                 "schema": {
                   "minimum": 0,
@@ -1733,7 +1733,7 @@
                 }
               }
             },
-            "description": "The team or supplier reached its request limit. The call costs $0. Team-limit responses also include X-RateLimit headers. After supplier_rate_limited, wait for Retry-After and use a new Idempotency-Key if the original call used one. The previous key can replay the same 429.",
+            "description": "The team or supplier reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. The call costs $0. Team-limit and address-limit responses also include X-RateLimit headers. After supplier_rate_limited, wait for Retry-After and use a new Idempotency-Key if the original call used one. The previous key can replay the same 429.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -1751,7 +1751,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": false,
                 "schema": {
                   "minimum": 0,
@@ -2139,7 +2139,7 @@
                 }
               }
             },
-            "description": "The team or supplier reached its request limit. The call costs $0. Team-limit responses also include X-RateLimit headers. After supplier_rate_limited, wait for Retry-After and use a new Idempotency-Key if the original call used one. The previous key can replay the same 429.",
+            "description": "The team or supplier reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. The call costs $0. Team-limit and address-limit responses also include X-RateLimit headers. After supplier_rate_limited, wait for Retry-After and use a new Idempotency-Key if the original call used one. The previous key can replay the same 429.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -2157,7 +2157,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": false,
                 "schema": {
                   "minimum": 0,
@@ -2457,7 +2457,7 @@
                 }
               }
             },
-            "description": "The team reached its request limit. Retry after the current window resets.",
+            "description": "The team reached its request limit, or 100 requests from the caller's address were refused with 401 in the current minute, which refuses every request from that address until the minute ends. Retry after the current window resets.",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -2475,7 +2475,7 @@
                 }
               },
               "X-RateLimit-Limit": {
-                "description": "The team's allowance for the current one-second window.",
+                "description": "The team's allowance for the current one-second window, or the caller address's allowance of 401 refusals for the current minute.",
                 "required": true,
                 "schema": {
                   "minimum": 0,
