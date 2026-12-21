@@ -4,6 +4,13 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="22 December 2026" tags={["New features"]} rss={{ title: "Live updates over WebSocket" }}>
+  ## Live updates over WebSocket
+
+The Mailbox API now sends events over one WebSocket at `wss://app.qubrics.com/api/v1/mailbox/events`. Send one subscribe message, then receive events for the mailboxes you name, or every mailbox your key can read: incoming mail, `mailbox.changed`, `message.sent`, `message.delivered`. Connected senders get `message.sent` only; a bounce arrives as incoming mail. Resume with `last_event_id`: up to 100 missed events, oldest first, else `sync_required` and call `GET /mailbox/changes`. Limits: 25 connections per key, 250 per mailbox, WebSocket and SSE together. TypeScript, Python, Go and PHP SDKs and the CLI support it. SSE and the MCP server are unchanged.
+
+</Update>
+
 <Update label="20 December 2026" tags={["New features"]} rss={{ title: "The Qubrics MCP server now has two tools: search and execute" }}>
   ## Two-tool MCP server
 

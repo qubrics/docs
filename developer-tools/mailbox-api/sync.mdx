@@ -16,7 +16,9 @@ responses, or open an event stream when a client needs live updates.
 `GET /mailbox/events` streams mailbox events as Server-Sent Events. Use it for
 agents, CLIs, MCP servers, and SDKs that need to react when inbound mail arrives.
 Use [webhooks](/webhooks/setup) instead when a backend service should
-receive signed event POSTs without keeping a live connection open.
+receive signed event POSTs without keeping a live connection open. To follow
+many mailboxes over one connection, use the
+[WebSocket](/developer-tools/mailbox-api/live-updates) on the same URL.
 
 ```bash
 curl -N "https://app.qubrics.com/api/v1/mailbox/events?event_types=message.received,message.received.spam" \
@@ -41,10 +43,18 @@ Optional query parameters:
 
 | Parameter       | Purpose                                                                 |
 | --------------- | ----------------------------------------------------------------------- |
-| `event_types`   | Comma-separated list of `message.received` and `message.received.spam`. |
+| `event_types`   | Comma-separated event types from the list below. Omit it to receive `message.received` and `message.received.spam` only. |
 | `ping`          | Heartbeat interval in seconds, from `10` to `300`.                      |
 | `close_after`   | Close the stream after `30` to `3600` seconds. Omit for a long-lived stream. |
 | `last_event_id` | Replay events after a prior SSE event ID.                               |
+
+The stream carries the same event catalogue as the
+[WebSocket](/developer-tools/mailbox-api/live-updates#event-catalogue) and
+webhooks, and an event has the same `id` on all three. The catalogue holds `message.received`,
+`message.received.spam`, `mailbox.changed`, `message.sent`,
+`message.delivered`, `message.bounced`, `message.complained`,
+`message.rejected` and `message.delivery_delayed`. Name the types you need in
+`event_types`.
 
 ### Message query changes
 
