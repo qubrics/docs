@@ -4,6 +4,17 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="23 December 2026" tags={["Bug fixes"]} rss={{ title: "Live mailbox events work again on the SDK defaults" }}>
+  ## Live mailbox events work again on the SDK defaults
+
+Live mailbox events failed on the default base URL in recent SDK and CLI releases. The event stream returned a `404` in the CLI and in the TypeScript, Python, Go, PHP and Ruby SDKs. With default settings, the WebSocket also failed in two SDKs. Go returned a `404`, and Python kept retrying without showing an error.
+
+Upgrade to fix it. You don't need to change your code. The fix is in these versions: TypeScript `@qubrics/mailbox` 3.3.1, CLI `@qubrics/cli` 2.5.1, Python `qubrics-mailbox` 4.1.1, Go 5.2.1, Ruby `qubrics-mailbox` 4.1.1 and PHP `qubrics/mailbox` 4.0.1.
+
+If you restrict outbound traffic by host, allow `app.qubrics.com` as well as `api.qubrics.com`. By default, live events now connect to `app.qubrics.com`, and other Mailbox API calls still go to `api.qubrics.com`. If you set a base URL other than the default, live events keep using it. For connection details and code examples, see [Live updates](/developer-tools/mailbox-api/live-updates).
+
+</Update>
+
 <Update label="23 December 2026" tags={["Bug fixes"]} rss={{ title: "Emails, links and sign-in now show Qubrics" }}>
   ## Emails, links and sign-in now show Qubrics
 
