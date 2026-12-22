@@ -4,7 +4,6 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
-<<<<<<< Updated upstream
 <Update label="23 December 2026" tags={["Bug fixes"]} rss={{ title: "Emails, links and sign-in now show Qubrics" }}>
   ## Emails, links and sign-in now show Qubrics
 
@@ -13,18 +12,19 @@ We have replaced our old name with Qubrics in more places. Notification emails n
 The Sending API now accepts OAuth access tokens issued for `https://qubrics.com/api`. Before this fix, they failed with a `503`. Tokens issued for the old address still work. The Sending API's OAuth sign-in details on `smtp.qubrics.com` now name Qubrics addresses too.
 
 The Postman collections have new file names, and the key variable is now `qubrics_api_key`. You only need to set it if you import a collection again. See [Postman](/developer-tools/postman).
-=======
+
+</Update>
+
 <Update label="23 December 2026" tags={["Improvements"]} rss={{ title: "SDKs and CLI now send through api.qubrics.com" }}>
   ## SDKs and CLI now send through api.qubrics.com
 
 New SDK and CLI releases call the Sending API at `https://api.qubrics.com/v1` by default, the same address the current Mailbox and Management releases use. You don't need to change your code or your SMTP settings.
 
-If you restrict outbound traffic by host, allow `api.qubrics.com` before you upgrade. Also allow `smtp.qubrics.com` if you complete delegated attachment uploads, because that one call still goes there. The Rust crate doesn't make this call. Keep any other Qubrics hosts you already allow.
+If you restrict outbound traffic by host, allow `api.qubrics.com` before you upgrade. Also allow `smtp.qubrics.com` if you complete delegated attachment uploads, because that one call still goes there. Keep any other Qubrics hosts you already allow.
 
-The change is in these versions: TypeScript `@qubrics/sending` 2.1.0, CLI `@qubrics/cli` 2.5.0, Python `qubrics-sending` 2.2.0, Go 5.2.0, Ruby `qubrics-sending` 3.1.0, PHP `qubrics/sending` 3.1.0 and Rust `qubrics` 1.4.0.
+The change is in these versions: TypeScript `@qubrics/sending` 2.1.0, CLI `@qubrics/cli` 2.5.0, Python `qubrics-sending` 2.2.0, Go 5.2.0, Ruby `qubrics-sending` 3.1.0, PHP `qubrics/sending` 3.1.0 and the `qubrics` crate 1.4.0.
 
 Older versions keep working. To stay on the earlier address after you upgrade, set the base URL to `https://smtp.qubrics.com/api/v1`.
->>>>>>> Stashed changes
 
 </Update>
 
