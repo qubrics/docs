@@ -44,6 +44,17 @@ Use a key with the **Enrichment** permission. A new **Full access** key has it. 
 
 </Update>
 
+<Update label="17 December 2026" tags={["New features"]} rss={{ title: "Read text from scanned PDFs and images in mailbox attachments" }}>
+  ## Text from scanned attachments
+
+You can now read printed English text from a scanned PDF or an image attached to a mailbox message. Add `ocr=true` to the `POST` request on the attachment's `/text` URL, then poll `GET` on the same URL with `ocr=true` until the extraction completes. It needs the same `mailbox.read` access as other attachment text and adds no charge.
+
+Optical character recognition (OCR) reads PDFs of up to 5 pages and PNG, JPEG, GIF, BMP, TIFF, WebP and JPEG 2000 images of up to 16 megapixels. Scanned pages and images that go over a limit return `resource_limit`. A PDF where only some pages need OCR returns `ocr_required`, and animated images and other formats return `unsupported`. Results stay available for 24 hours, like standard extraction.
+
+Each team can start 100 new OCR extractions per UTC day. Polls, cached results and repeated requests for the same attachment don't count. See [Read scanned documents and images](/developer-tools/mailbox-api/message-content#read-scanned-documents-and-images) for the limits and outcomes.
+
+</Update>
+
 <Update label="14 December 2026" tags={["New features"]} rss={{ title: "Providers in the dashboard" }}>
   ## Providers page
 
