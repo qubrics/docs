@@ -54,6 +54,7 @@ This repository contains the [Qubrics documentation](https://qubrics.com/docs), 
 - `mint dev` — local preview at `http://localhost:3000`
 - `mint broken-links` — check for broken links
 - `mint update` — update Mintlify CLI if dev environment isn't working
+- `skill.md` replaces the skill Mintlify generates, which named the old brand. When keys, limits, base URLs or commands change, update it in the same change.
 - `npm run postman:emit` — regenerate `postman/*.postman_collection.json` from the committed `openapi-app.json` + `openapi-sending.json` (never hand-edit the collections)
 - `npm run postman:check` — drift-check the collections; this is the CI gate (`.github/workflows/verify.yml`), and it fails if a spec changed without the matching collection regen
 - Hosted Postman checks use `POSTMAN_API_KEY` from the Qubrics production environment item in AgentSecrets. Retrieve it with the `op` CLI using the vault and item IDs.

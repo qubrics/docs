@@ -4,7 +4,7 @@
       {
         "key": "token",
         "type": "string",
-        "value": "{{sendmux_api_key}}"
+        "value": "{{qubrics_api_key}}"
       }
     ],
     "type": "bearer"
@@ -1290,7 +1290,7 @@
   ],
   "variable": [
     {
-      "key": "sendmux_api_key",
+      "key": "qubrics_api_key",
       "type": "string",
       "value": ""
     },

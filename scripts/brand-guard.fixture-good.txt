@@ -1,6 +1,6 @@
 npx -y sendmux-mcp
 import { createClient } from "@sendmux/sdk";
-https://api.sendmux.ai/v1/emails
+const OLD_APP_HOST = "app.sendmux.ai"; // brand-guard: allow old links keep working
 Subscribe to the sendmux.test event
 "sendmux_message_id": null
 SENDMUX_TRANSACTIONAL_API_KEY

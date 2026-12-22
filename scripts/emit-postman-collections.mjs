@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Generates the Sendmux Postman collections from the committed OpenAPI specs
+// Generates the Qubrics Postman collections from the committed OpenAPI specs
 // (openapi-app.json + openapi-sending.json). Those specs are kept in sync with
 // the live Management/Mailbox API (in qubrics/qubrics) and the live Sending API
 // (in qubrics/smtp-proxy) by each producer repo's own OpenAPI snapshot gate, so
@@ -32,7 +32,7 @@ const conversionOptions = {
 const collectionDefinitions = [
   {
     name: "Qubrics Management API",
-    fileName: "sendmux-management.postman_collection.json",
+    fileName: "qubrics-management.postman_collection.json",
     source: "app",
     baseVariable: "management_base_url",
     defaultBaseUrl: "https://app.qubrics.com/api/v1",
@@ -40,7 +40,7 @@ const collectionDefinitions = [
   },
   {
     name: "Qubrics Mailbox API",
-    fileName: "sendmux-mailbox.postman_collection.json",
+    fileName: "qubrics-mailbox.postman_collection.json",
     source: "app",
     baseVariable: "mailbox_base_url",
     defaultBaseUrl: "https://app.qubrics.com/api/v1",
@@ -48,7 +48,7 @@ const collectionDefinitions = [
   },
   {
     name: "Qubrics Sending API",
-    fileName: "sendmux-sending.postman_collection.json",
+    fileName: "qubrics-sending.postman_collection.json",
     source: "sending",
     baseVariable: "sending_base_url",
     defaultBaseUrl: "https://smtp.qubrics.com/api/v1",
@@ -145,8 +145,8 @@ function postProcessCollection(collection, definition) {
   const withoutIds = removeGeneratedIds(stableResponses);
   const withVariables = replaceVariableStrings(withoutIds, [
     ["{{baseUrl}}", `{{${definition.baseVariable}}}`],
-    ["{{bearerToken}}", "{{sendmux_api_key}}"],
-    ["Bearer <token>", "Bearer {{sendmux_api_key}}"],
+    ["{{bearerToken}}", "{{qubrics_api_key}}"],
+    ["Bearer <token>", "Bearer {{qubrics_api_key}}"],
   ]);
   const withStableExamples = normaliseJsonStringExamples(withVariables);
 
@@ -157,10 +157,10 @@ function postProcessCollection(collection, definition) {
   };
   withStableExamples.auth = {
     type: "bearer",
-    bearer: [{ key: "token", value: "{{sendmux_api_key}}", type: "string" }],
+    bearer: [{ key: "token", value: "{{qubrics_api_key}}", type: "string" }],
   };
   withStableExamples.variable = [
-    { key: "sendmux_api_key", value: "", type: "string" },
+    { key: "qubrics_api_key", value: "", type: "string" },
     { key: definition.baseVariable, value: definition.defaultBaseUrl, type: "string" },
   ];
 
@@ -171,7 +171,7 @@ function postProcessCollection(collection, definition) {
 
 function assertOnlySafeVariables(collection, definition) {
   const variables = collectTemplateVariables(collection);
-  const allowed = new Set(["sendmux_api_key", definition.baseVariable]);
+  const allowed = new Set(["qubrics_api_key", definition.baseVariable]);
   const unexpected = [...variables].filter((variable) => !allowed.has(variable)).sort();
 
   if (unexpected.length > 0) {

@@ -1,9 +1,11 @@
 name: Brand guard
 
-# Fails a pull request that adds "Sendmux" to user-facing text (qubrics/qubrics#1521).
+# Fails a pull request, or a direct push to main, that adds "Sendmux" to user-facing text (qubrics/qubrics#1521).
 # Scope: .github/brand-guard-paths. Allow-list: .github/brand-guard.allow.
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -19,4 +21,4 @@ jobs:
       - name: Self-test on fixtures
         run: scripts/brand-guard.sh --self-test
       - name: Check added lines
-        run: scripts/brand-guard.sh --base "origin/${{ github.base_ref }}"
+        run: scripts/brand-guard.sh --base "${{ github.event.pull_request.base.sha || github.event.before }}"
