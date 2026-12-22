@@ -11,12 +11,18 @@ Sendmux\s+is\s+now\s+Qubrics
 SENDMUX_[A-Z0-9_*]*
 # Code identifiers with Sendmux inside a word: SendmuxFeedbackConfig, getSendmuxConfig, sendmuxSkillUrl.
 (?<=[A-Za-z0-9_])[Ss]endmux|[Ss]endmux(?=[A-Z0-9_])
-# Lowercase resource names, hostnames, packages, storage keys and events:
-# sendmux-mcp, @sendmux/sdk, api.sendmux.ai, sendmux.test, sendmux_message_id, sendmux::Client.
-(?<=[@.\/-])sendmux|sendmux(?=[-_.\/:@][A-Za-z0-9:])
+# Lowercase resource names, packages, storage keys and events: sendmux-mcp, @sendmux/sdk, sendmux.test,
+# sendmux_message_id, sendmux::Client. The old public domains (sendmux.ai, .app, .com) are not covered:
+# in a link, a sender line or metadata they show the old brand.
+(?<=[@.\/-])sendmux(?!\.(?:ai|app|com)\b)|sendmux(?!\.(?:ai|app|com)\b)(?=[-_.\/:@][A-Za-z0-9:])
 # Code spans and string literals naming a legacy command, package or id: `sendmux`, "sendmux".
-`[^`]*sendmux[^`]*`
+`(?![^`]*sendmux\.(?:ai|app|com)\b)[^`]*sendmux[^`]*`
 (["'])sendmux\1
+# One line that must keep the old name, such as an old host that still answers. End it with the comment
+# "brand-guard: allow <why>".
+^.*brand-guard: allow \S.*$
 
 # Docs: the live legacy snap package name.
 snap install sendmux
+# Docs: the published Go module path.
+sendmux\.ai/go/

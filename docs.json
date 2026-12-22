@@ -583,6 +583,18 @@
   },
   "redirects": [
     {
+      "source": "/postman/sendmux-management.postman_collection.json",
+      "destination": "/postman/qubrics-management.postman_collection.json"
+    },
+    {
+      "source": "/postman/sendmux-mailbox.postman_collection.json",
+      "destination": "/postman/qubrics-mailbox.postman_collection.json"
+    },
+    {
+      "source": "/postman/sendmux-sending.postman_collection.json",
+      "destination": "/postman/qubrics-sending.postman_collection.json"
+    },
+    {
       "source": "/api-reference/webhooks/verify-signatures",
       "destination": "/webhooks/verify-signatures"
     },

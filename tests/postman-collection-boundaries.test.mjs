@@ -12,8 +12,8 @@ test("Postman collections separate team administration from mailbox-scoped reque
     const requests = (items) => items.flatMap((item) =>
       item.request ? [item.request] : requests(item.item ?? []),
     );
-    const management = requests(JSON.parse(await readFile(`${output}/sendmux-management.postman_collection.json`)).item);
-    const mailbox = requests(JSON.parse(await readFile(`${output}/sendmux-mailbox.postman_collection.json`)).item);
+    const management = requests(JSON.parse(await readFile(`${output}/qubrics-management.postman_collection.json`)).item);
+    const mailbox = requests(JSON.parse(await readFile(`${output}/qubrics-mailbox.postman_collection.json`)).item);
     for (const path of ["mailboxes", "mailbox-send-policies"]) {
       assert.ok(management.some((request) => request.url.path[0] === path), `${path} requires Management authentication`);
       assert.ok(mailbox.every((request) => request.url.path[0] !== path), `${path} must not require a mailbox credential`);

@@ -5,3 +5,14 @@ SENDMUX keeps your inbox safe
 Powered by SendMux
 <p>Sendmux SES route</p>
 "from": "Sendmux <noreply@qubrics.com>"
+  SITE_NAME = "Sendmux"
+  SENDMUX_NOTIFICATION_FROM_NAME = "Sendmux Team"
+  MAILBOX_ATTACHMENT_DOWNLOAD_BASE_URL = "https://app.sendmux.ai"
+  EMAIL_REPLY_TO = "contact@sendmux.ai"
+MARKETING_SITE_URL=https://www.sendmux.ai
+"smtp.sendmux.ai".to_owned()
+const resource = `https://sendmux.ai/api`;
+"description": "Request a token with resource=https://sendmux.ai/api"
+smtpgreeting = Sendmux Email Proxy ready
+Copyright 2026 Sendmux
+"key": "sendmux_api_key", "name": "Sendmux Sending API"

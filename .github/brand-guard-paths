@@ -3,6 +3,8 @@
 *.md
 docs.json
 snippets
+openapi-*.json
+postman
 :(exclude)docs/**
 :(exclude)evidence/**
 :(exclude)automation/**
