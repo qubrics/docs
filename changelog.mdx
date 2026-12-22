@@ -4,6 +4,13 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="22 December 2026" tags={["Bug fixes"]} rss={{ title: "Send-only keys work again on the Sending API" }}>
+  ## Send-only keys work again on the Sending API
+
+From 19 December, the Sending API refused some older `smx_mbx_` keys with `401 Invalid API key.` It affected keys that can send but were never tied to a mailbox. These keys work again, with no change needed on your side. Requests that got this error were not sent, so send them again.
+
+</Update>
+
 <Update label="22 December 2026" tags={["New features"]} rss={{ title: "Live updates over WebSocket" }}>
   ## Live updates over WebSocket
 
