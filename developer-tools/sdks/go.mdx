@@ -32,7 +32,7 @@ Use the Go SDK when your application needs importable clients for the Sending, M
 The Go SDK is one module with surface subpackages.
 
 ```bash
-go get qubrics.com/go/v5@v5.0.1
+go get qubrics.com/go/v5@v5.2.0
 ```
 
 ## OAuth access tokens
@@ -139,7 +139,9 @@ func main() {
   exchange the durable token for a one-hour Sending-resource token before sending.
 </Note>
 
-Sending uses `https://smtp.qubrics.com/api/v1` by default. Mailbox and Management use `https://app.qubrics.com/api/v1`.
+From 5.2.0, Sending, Mailbox and Management use `https://api.qubrics.com/v1` by default. One call differs: completing a delegated attachment upload goes to `https://smtp.qubrics.com/api/v1`. If you restrict outbound traffic by host, allow both.
+
+In earlier 5.x versions, every Sending call goes to `https://smtp.qubrics.com/api/v1`. That address still works if you set it as the Sending base URL. Before 5.1.0, Mailbox and Management use `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 

@@ -15,6 +15,19 @@ The Postman collections have new file names, and the key variable is now `qubric
 
 </Update>
 
+<Update label="23 December 2026" tags={["Improvements"]} rss={{ title: "SDKs and CLI now send through api.qubrics.com" }}>
+  ## SDKs and CLI now send through api.qubrics.com
+
+New SDK and CLI releases call the Sending API at `https://api.qubrics.com/v1` by default, the same address the current Mailbox and Management releases use. You don't need to change your code or your SMTP settings.
+
+If you restrict outbound traffic by host, allow `api.qubrics.com` before you upgrade. Also allow `smtp.qubrics.com` if you complete delegated attachment uploads, because that one call still goes there. Keep any other Qubrics hosts you already allow.
+
+The change is in these versions: TypeScript `@qubrics/sending` 2.1.0, CLI `@qubrics/cli` 2.5.0, Python `qubrics-sending` 2.2.0, Go 5.2.0, Ruby `qubrics-sending` 3.1.0, PHP `qubrics/sending` 3.1.0 and the `qubrics` crate 1.4.0.
+
+Older versions keep working. To stay on the earlier address after you upgrade, set the base URL to `https://smtp.qubrics.com/api/v1`.
+
+</Update>
+
 <Update label="22 December 2026" tags={["Bug fixes"]} rss={{ title: "Send-only keys work again on the Sending API" }}>
   ## Send-only keys work again on the Sending API
 

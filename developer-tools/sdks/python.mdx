@@ -27,7 +27,7 @@ Use the Python SDK when your application needs Qubrics API clients with API-key 
 
 ## Install
 
-Install the package for each API surface your application uses. The examples below use Sending 2.0.0, Mailbox 3.0.0 and Management 3.0.0.
+Install the package for each API surface your application uses. The examples below use Sending 2.2.0, Mailbox 3.0.0 and Management 3.0.0.
 
 <CodeGroup>
 
@@ -36,7 +36,7 @@ pip install qubrics-sdk==4.0.0
 ```
 
 ```bash Sending
-pip install qubrics-sending==2.0.0
+pip install qubrics-sending==2.2.0
 ```
 
 ```bash Mailbox
@@ -123,7 +123,9 @@ Surface packages expose `create_sending_client`, `create_mailbox_client`, and `c
   exchange the durable token for a one-hour Sending-resource token before sending.
 </Note>
 
-Sending uses `https://smtp.qubrics.com/api/v1` by default. Mailbox and Management use `https://app.qubrics.com/api/v1`.
+From `qubrics-sending` 2.2.0, `qubrics-mailbox` 4.1.0 and `qubrics-management` 4.2.0, clients use `https://api.qubrics.com/v1` by default. One call differs: completing a delegated attachment upload goes to `https://smtp.qubrics.com/api/v1`. If you restrict outbound traffic by host, allow both.
+
+In earlier versions, every Sending call goes to `https://smtp.qubrics.com/api/v1`. That address still works if you set it as the Sending base URL. Earlier Mailbox and Management versions use `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 

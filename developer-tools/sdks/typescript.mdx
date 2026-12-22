@@ -113,7 +113,9 @@ Surface packages expose `createSendingClient`, `createMailboxClient`, and `creat
   exchange the durable token for a one-hour Sending-resource token before sending.
 </Note>
 
-Sending uses `https://smtp.qubrics.com/api/v1` by default. Mailbox and Management use `https://app.qubrics.com/api/v1`.
+From `@qubrics/sending` 2.1.0, `@qubrics/mailbox` 3.3.0 and `@qubrics/management` 3.3.0, clients use `https://api.qubrics.com/v1` by default. Two connections differ: completing a delegated attachment upload goes to `https://smtp.qubrics.com/api/v1`, and the mailbox events WebSocket uses `https://app.qubrics.com/api/v1`. If you restrict outbound traffic by host, allow the hosts for the features you use.
+
+In earlier versions, every Sending call goes to `https://smtp.qubrics.com/api/v1`. That address still works if you set it as the Sending base URL. Earlier Mailbox and Management versions use `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 
