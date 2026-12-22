@@ -45,7 +45,7 @@ Key surfaces and base URLs:
 
 Key prefixes: `smx_int_` (team integration key, preferred), `smx_mbx_` (mailbox key, sending and mailbox), `smx_agent_` (agent token), `smx_root_` (legacy; cannot send). Key limits: Sending 1,800 req/60s per key; Management 600 req/60s; batch counts as one request.
 
-Request shape (single send): `from.email` (required), `to.email` (required), `subject`, `html_body` and/or `text_body`. Optional: `from.name`, `to.name`, `cc`, `bcc` (≤50 recipients total), `reply_to`, `return_path`, `custom_headers`, `attachments`, `delivery_group`. The final encoded message is capped at 25 MB.
+Request shape (single send): `from.email` (required), `to.email` (required), `subject` (required), `html_body` (required). Optional: `text_body`, `from.name`, `to.name`, `cc`, `bcc` (≤50 recipients total), `reply_to`, `return_path`, `custom_headers`, `attachments`, `delivery_group`. The final encoded message is capped at 25 MB.
 
 CLI profiles: `QUBRICS_API_KEY=... qubrics profiles:set <name> --default`. Resolution order: `--api-key`, `QUBRICS_API_KEY`, `--profile`, `QUBRICS_PROFILE`, default profile.
 
