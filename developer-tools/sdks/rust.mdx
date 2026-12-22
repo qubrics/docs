@@ -31,7 +31,7 @@ Use the Rust SDK when your application needs clients for the Sending, Mailbox, o
 The Rust SDK is one crate with three surface modules.
 
 ```bash
-cargo add qubrics@1.2.1
+cargo add qubrics@1.4.0
 ```
 
 ## OAuth access tokens
@@ -133,7 +133,9 @@ pub async fn send_welcome() -> qubrics::Result<()> {
   `sending`, `mailbox`, and `management` are modules inside the `qubrics` crate. They are not separate installable crates.
 </Note>
 
-Sending uses `https://smtp.qubrics.com/api/v1` by default. Mailbox and Management use `https://app.qubrics.com/api/v1`.
+From `qubrics` 1.4.0, Sending, Mailbox and Management use `https://api.qubrics.com/v1` by default. If you restrict outbound traffic by host, allow `api.qubrics.com`.
+
+In earlier versions, every Sending call goes to `https://smtp.qubrics.com/api/v1`. That address still works if you set it as the Sending base URL. Before 1.3.0, Mailbox and Management use `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 

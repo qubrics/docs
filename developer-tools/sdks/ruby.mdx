@@ -33,12 +33,12 @@ Install `qubrics-sdk` 4.0.0 for all three API surfaces, or choose separate surfa
 gem install qubrics-sdk --version 4.0.0
 ```
 
-Install a gem for each surface you use. These examples use `qubrics-sending` 3.0.2, `qubrics-mailbox` 4.0.1 and `qubrics-management` 4.0.0.
+Install a gem for each surface you use. These examples use `qubrics-sending` 3.1.0, `qubrics-mailbox` 4.0.1 and `qubrics-management` 4.0.0.
 
 <CodeGroup>
 
 ```bash Sending
-gem install qubrics-sending --version 3.0.2
+gem install qubrics-sending --version 3.1.0
 ```
 
 ```bash Mailbox
@@ -117,7 +117,9 @@ Surface gems expose `Qubrics::Sending::Client`, `Qubrics::Mailbox::Client`, and 
   exchange the durable token for a one-hour Sending-resource token before sending.
 </Note>
 
-Sending 3.0.2 defaults to `https://smtp.qubrics.com/api/v1`. Mailbox 4.0.1 and Management 4.0.0 default to `https://app.qubrics.com/api/v1`.
+From `qubrics-sending` 3.1.0, `qubrics-mailbox` 4.1.0 and `qubrics-management` 4.1.0, clients use `https://api.qubrics.com/v1` by default. One call differs: completing a delegated attachment upload goes to `https://smtp.qubrics.com/api/v1`. If you restrict outbound traffic by host, allow both.
+
+In earlier versions, every Sending call goes to `https://smtp.qubrics.com/api/v1`. That address still works if you set it as the Sending base URL. Earlier Mailbox and Management versions use `https://app.qubrics.com/api/v1`.
 
 ## Shared API behaviour
 
