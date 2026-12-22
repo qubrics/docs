@@ -52,7 +52,7 @@ const collectionDefinitions = [
     source: "sending",
     baseVariable: "sending_base_url",
     defaultBaseUrl: "https://smtp.qubrics.com/api/v1",
-    includePath: (path) => path !== "/openapi.json",
+    includePath: (path) => path !== "/emails/openapi.json",
   },
 ];
 
