@@ -4,6 +4,17 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="31 December 2026" tags={["Bug fixes"]} rss={{ title: "Email is refused straight away when sending is paused" }}>
+  ## Email is refused straight away when sending is paused
+
+When Qubrics-managed sending is paused for your team, your email is now refused with `550 5.7.1 Sending is paused for this team.` For email sent through a mailbox, the sender gets the failure notice straight away. Before this fix, that email was retried for three days, then returned as undelivered. Sending accounts you connect yourself keep working.
+
+SMTP now gives the actual reason when it refuses a message because of your balance, billing status or sending accounts. Before this fix, these refusals ended in a `451` about the delivery route.
+
+Email sent through a mailbox from its plus address, such as `you+orders@example.com`, is now sent. Before this fix, it was retried without being sent.
+
+</Update>
+
 <Update label="23 December 2026" tags={["Bug fixes"]} rss={{ title: "Live mailbox events work again on the SDK defaults" }}>
   ## Live mailbox events work again on the SDK defaults
 

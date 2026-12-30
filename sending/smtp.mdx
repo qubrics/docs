@@ -77,6 +77,8 @@ SMTP `250` confirms acceptance for background sending, though delivery can still
 
 `452 4.3.1 Insufficient credits.` means the message was not accepted.
 
+`550 5.7.1 Sending is paused for this team.` means Qubrics has paused managed sending for your team because of complaints, repeated permanent bounces or Amazon SES health findings. The message is not queued, and retrying won't help while the pause is in place. Only a Qubrics review can lift it, so contact support to ask for one. Sending accounts you connect yourself keep working.
+
 ## Unfunded daily limit
 
 Until a team makes its first card-funded top-up, it can send to 50 accepted recipients per UTC day across SMTP and HTTP. Qubrics reserves capacity before returning `250`, so concurrent SMTP sessions cannot cross the cap.
