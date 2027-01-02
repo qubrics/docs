@@ -4,6 +4,13 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="2 January 2027" tags={["Bug fixes"]} rss={{ title: "Logs are kept while email waits to be sent" }}>
+  ## Logs are kept while email waits to be sent
+
+**Logs** now keeps an email's log for as long as the email is waiting to be sent, such as when Qubrics-managed sending is paused for your team. Before this fix, the log was deleted after seven days, although the email was still waiting. Once the email is no longer waiting, the usual limit of seven days applies, counted from when the email was accepted. If the email waited longer than that, its log is deleted at the next nightly clean-up. Logs that were already deleted are not restored.
+
+</Update>
+
 <Update label="2 January 2027" tags={["Bug fixes"]} rss={{ title: "Waiting email no longer shows as expired in Logs" }}>
   ## Waiting email no longer shows as expired in Logs
 
