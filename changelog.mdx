@@ -4,6 +4,17 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="2 January 2027" tags={["Bug fixes"]} rss={{ title: "Email from an unknown sender is refused straight away" }}>
+  ## Email from an unknown sender is refused straight away
+
+Email sent through a mailbox from an address that doesn't belong to an active mailbox is now refused with `550 5.1.8 Sender not recognised.` Before this fix, that email was retried for days, then returned as undelivered. Email still waiting to be sent when its mailbox is suspended is also refused for good.
+
+Permanent SMTP refusals now show their code once, such as `550 5.7.1`. Before this fix, some began `550 550`.
+
+Running out of credit is still a temporary refusal, so email that is retried after you top up can still be sent.
+
+</Update>
+
 <Update label="2 January 2027" tags={["Bug fixes"]} rss={{ title: "Logs are kept while email waits to be sent" }}>
   ## Logs are kept while email waits to be sent
 

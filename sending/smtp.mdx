@@ -75,7 +75,11 @@ When sending capacity is occupied, Qubrics can still accept your direct SMTP sub
 
 SMTP `250` confirms acceptance for background sending, though delivery can still fail. Check **Logs** for the result.
 
-`452 4.3.1 Insufficient credits.` means the message was not accepted.
+`452 4.3.1 Insufficient credits.` means the message was not accepted. The refusal is temporary: if your software retries after you top up, the message can still be sent.
+
+`550 5.1.8 Sender not recognised.` applies to email sent through a mailbox. It means the sender address doesn't belong to an active mailbox. The refusal is permanent, so the message isn't retried. Check the address and make sure the mailbox isn't suspended, then send the message again.
+
+If you suspend a mailbox while its email is still waiting to be sent, that email is refused for good. A suspended mailbox can't receive email, so the failure notice might not reach it.
 
 `550 5.7.1 Sending is paused for this team.` means Qubrics has paused managed sending for your team because of complaints, repeated permanent bounces or Amazon SES health findings. The message is not queued, and retrying won't help while the pause is in place. Only a Qubrics review can lift it, so contact support to ask for one. Sending accounts you connect yourself keep working.
 
