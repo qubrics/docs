@@ -4,6 +4,13 @@ description: "New features, improvements, and fixes across the Qubrics platform.
 rss: true
 ---
 
+<Update label="2 January 2027" tags={["Bug fixes"]} rss={{ title: "Waiting email no longer shows as expired in Logs" }}>
+  ## Waiting email no longer shows as expired in Logs
+
+When Qubrics-managed sending is paused for your team, email accepted before the pause waits and is sent if the pause is lifted. After three days, **Logs** showed that email as `rejected` with the reason "Message expired", although it was still waiting. It now stays `pending` while it waits. A log that is still `pending` after three days is marked as expired only if its email is no longer waiting to be sent.
+
+</Update>
+
 <Update label="1 January 2027" tags={["Bug fixes"]} rss={{ title: "Email is refused straight away when sending is paused" }}>
   ## Email is refused straight away when sending is paused
 
